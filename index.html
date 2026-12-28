@@ -1,367 +1,194 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172554">
-<title>Moneditas Clicker 0.2</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:linear-gradient(145deg,#172554,#312e81);
- color:white;
- font-family:system-ui,sans-serif;
-}
-main{max-width:460px;margin:auto;padding:20px;text-align:center}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.version{border:1px solid #fbbf24;color:#fbbf24;padding:6px;border-radius:8px;font-size:11px;font-weight:bold}
-.panel{background:#ffffff1c;padding:18px;border-radius:16px;margin:15px 0}
-#balance{font-size:42px;font-weight:800}
-#total{font-size:20px;font-weight:bold;color:#fbbf24}
-.coin{font-size:100px;border:0;background:none;cursor:pointer;touch-action:manipulation}
-.coin:active{transform:scale(.88)}
-.buy,.menu-btn{
- width:100%;padding:13px;margin:7px 0;
- background:#fbbf24;border:0;border-radius:12px;
- font-weight:bold;font-size:14px;color:#422006;cursor:pointer;
-}
-.menu-btn{background:#38bdf8;color:#082f49}
-.buy:disabled{background:#64748b;color:white;cursor:not-allowed}
-.progress-wrap{text-align:left;margin:12px 2px}
-.progress-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
-.progress-track{height:11px;overflow:hidden;border-radius:999px;background:#0f172a99}
-.progress-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .2s}
-small{color:#cbd5e1}
-hr{border-color:#ffffff30}
-#multiplier{font-size:40px;font-weight:800;color:#fbbf24}
-#timer{font-size:22px;color:#4ade80;font-weight:bold;margin-top:12px}
-#updates-page{display:none}
-.update-item{text-align:left;background:#ffffff12;padding:13px;border-radius:10px;margin:10px 0}
-.update-item h4{margin:0 0 5px;color:#fbbf24}
-.update-item p{margin:0;font-size:13px;color:#e2e8f0}
-.back{background:#64748b;color:white}
-#reset{color:white;background:none;border:0;text-decoration:underline;padding:15px;cursor:pointer}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Moneditas Clicker 0.1.5Alpha</title>
+  <style>
+    body { margin: 0; background: linear-gradient(145deg,#172554,#312e81); color: white; font-family: system-ui,sans-serif; }
+    main { max-width: 440px; margin: auto; padding: 22px; text-align: center; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .version { border: 1px solid white; padding: 5px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
+    .panel { background: #ffffff1c; padding: 18px; border-radius: 16px; margin: 16px 0; }
+    button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .coin { font-size: 100px; border: 0; background: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .coin:active { transform: scale(.88); }
+    .buy { width: 100%; padding: 15px; margin: 7px 0; background: #fbbf24; border: 0; border-radius: 12px; font-weight: bold; font-size: 15px; color: #422006; }
+    .buy:disabled { background: #64748b; color: white; cursor: not-allowed; }
+    .progress-wrap { margin: -2px 2px 13px; text-align: left; }
+    .progress-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: #e2e8f0; font-size: 13px; }
+    .progress-track { height: 11px; overflow: hidden; border-radius: 999px; background: #0f172a99; border: 1px solid #ffffff30; }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#38bdf8,#a78bfa); transition: width .2s ease, background .2s ease; }
+    .progress-fill.ready { background: linear-gradient(90deg,#4ade80,#a3e635); }
+    #updates-toggle { background: #38bdf8; color: #082f49; border: 0; border-radius: 12px; padding: 13px 22px; font-weight: 800; }
+    #updates-panel { text-align: left; }
+    #updates-panel[hidden] { display: none; }
+    #updates-panel li { margin: 7px 0; }
+    #reset { color: white; background: none; border: 0; text-decoration: underline; padding: 15px; }
+    small { color: #cbd5e1; }
+    #balance { font-size: 42px; font-weight: 800; }
+  </style>
 </head>
-
 <body>
-<main>
+  <main>
+    <div class="top">
+      <h2>🪙 Moneditas Clicker</h2>
+      <span class="version">0.1.5Alpha</span>
+    </div>
+    <section class="panel">
+      <div id="balance">0</div>
+      <small>Monedas disponibles</small>
+      <p><span id="power">1</span> por clic · <span id="rate">0</span> por segundo</p>
+    </section>
+    <button id="coin" class="coin" type="button" aria-label="Ganar monedas">🪙</button>
+    <p><small>¡Toca la moneda para ganar!</small></p>
+    <section class="panel">
+      <h3>🛒 Tienda de mejoras</h3>
+      <button class="buy" id="upgrade" type="button"></button>
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-label"><span>Progreso para mejorar el clic</span><strong id="click-percent">0%</strong></div>
+        <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar el clic" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="click-progress"><div class="progress-fill" id="click-fill"></div></div>
+      </div>
+      <button class="buy" id="auto" type="button"></button>
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-label"><span>Progreso para mejorar el autoclicker</span><strong id="auto-percent">0%</strong></div>
+        <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar el autoclicker" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="auto-progress"><div class="progress-fill" id="auto-fill"></div></div>
+      </div>
+    </section>
+    <button id="updates-toggle" type="button" aria-expanded="false" aria-controls="updates-panel">📋 Updates · NEW</button>
+    <section class="panel" id="updates-panel" hidden>
+      <h3>📋 Historial de actualizaciones</h3>
+      <h4>📊 0.1.5Alpha - Progress Bars</h4>
+      <ul>
+        <li>Barras de progreso para ver el porcentaje acumulado hacia la siguiente mejora de clic y de autoclicker.</li>
+        <li>El porcentaje se actualiza automáticamente al ganar o gastar monedas; al llegar al 100%, la barra se ilumina.</li>
+      </ul>
+      <h4>👆 0.1.4Alpha - Optimizacion #2</h4>
+      <ul>
+        <li>Reequilibrado el precio de la mejora de clic: el salto de 14 a 15 monedas por clic baja de 4.704 a 2.000 monedas.</li>
+        <li>Costes de mejora de clic ajustados progresivamente para suavizar la evolución de precios.</li>
+      </ul>
+      <h4>⚖️ 0.1.3Alpha - Optimizacion #1</h4>
+      <ul>
+        <li>Reequilibrado el precio del autoclicker: el salto de 8/s a 9/s baja de 3.509 a 1.500 monedas.</li>
+        <li>Costes del autoclicker ajustados progresivamente para que la mejora no se vuelva demasiado cara tan pronto.</li>
+        <li>Las partidas guardadas mantienen monedas, potencia de clic y producción; el coste del autoclicker se adapta al nuevo equilibrio.</li>
+      </ul>
+      <h4>📱 0.1.2Alpha · Correcciones móviles</h4>
+      <ul><li>Eliminado el recuadro azul al tocar la moneda.</li><li>Código HTML organizado para futuras actualizaciones.</li></ul>
+      <h4>🟢 0.1.1Alpha · Updates</h4>
+      <ul><li>Nuevo apartado Updates con historial de versiones.</li></ul>
+      <h4>🪙 0.1Alpha · Lanzamiento inicial</h4>
+      <ul><li>Monedas por clic, tienda de mejoras y autoclickers.</li><li>Guardado automático y versión web móvil.</li></ul>
+    </section>
+    <p><small id="save">💾 Guardado automático</small></p>
+    <button id="reset" type="button">Reiniciar partida</button>
+    <p id="msg" role="status"></p>
+  </main>
+  <script>
+    // Mantener esta clave permite recuperar partidas de las versiones anteriores.
+    const key = 'moneditas-clicker-save-v01';
+    const fresh = () => ({ coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50 });
+    // Precio de la siguiente mejora según la producción actual del autoclicker.
+    const autoPrices = [50, 80, 130, 210, 340, 550, 850, 1150, 1500, 2000, 2700, 3600, 4700, 6000, 7600, 9500, 11800, 14500];
+    const autoCostFor = rate => autoPrices[rate] ?? Math.ceil(autoPrices[autoPrices.length - 1] * Math.pow(1.23, rate - autoPrices.length + 1));
+    // Precio de la siguiente mejora de clic según la potencia actual.
+    // 14 monedas/clic -> 15 monedas/clic cuesta 2.000 monedas.
+    const clickPrices = [10, 20, 35, 55, 85, 130, 200, 300, 450, 650, 900, 1250, 1600, 2000, 2600, 3400, 4400, 5700, 7400, 9600];
+    const clickCostFor = power => clickPrices[power - 1] ?? Math.ceil(clickPrices[clickPrices.length - 1] * Math.pow(1.25, power - clickPrices.length));
+    const $ = id => document.getElementById(id);
+    const fmt = n => Math.floor(n).toLocaleString('es-ES');
+    let s = fresh();
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      const fields = ['coins', 'power', 'rate', 'clickCost', 'autoCost'];
+      if (saved && fields.every(k => Number.isSafeInteger(saved[k]) && saved[k] >= 0)
+          && saved.power >= 1 && saved.clickCost >= 1 && saved.autoCost >= 1) {
+        s = saved;
+        $('msg').textContent = '✅ Partida recuperada';
+      }
+    } catch (error) {
+      $('save').textContent = '⚠️ No se pudo leer la partida guardada';
+    }
+    // Recalcular el coste para aplicar el nuevo balance también a partidas anteriores.
+    s.autoCost = autoCostFor(s.rate);
+    s.clickCost = clickCostFor(s.power);
 
-<div class="top">
-<h2>🪙 Moneditas Clicker</h2>
-<span class="version">0.2 MAJOR UPDATE</span>
-</div>
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(s));
+        $('save').textContent = '💾 Guardado automático activo';
+      } catch (error) {
+        $('save').textContent = '⚠️ Guardado no disponible';
+      }
+    }
+    function render() {
+      $('balance').textContent = fmt(s.coins);
+      $('power').textContent = fmt(s.power);
+      $('rate').textContent = fmt(s.rate);
+      $('upgrade').textContent = '👆 Mejorar clic (+1) · ' + fmt(s.clickCost) + ' 🪙';
+      $('auto').textContent = '🤖 Autoclicker (+1/s) · ' + fmt(s.autoCost) + ' 🪙';
+      $('upgrade').disabled = s.coins < s.clickCost;
+      $('auto').disabled = s.coins < s.autoCost;
+      setProgress('click', s.clickCost);
+      setProgress('auto', s.autoCost);
+    }
 
-<div id="game-page">
+    function setProgress(type, cost) {
+      const percent = Math.min(100, Math.floor((s.coins / cost) * 100));
+      $(type + '-percent').textContent = percent + '%';
+      $(type + '-fill').style.width = percent + '%';
+      $(type + '-fill').classList.toggle('ready', percent >= 100);
+      $(type + '-progress').setAttribute('aria-valuenow', String(percent));
+    }
 
-<section class="panel">
-<div id="balance">0</div>
-<small>Monedas disponibles</small>
-<p>
-<span id="power">1</span> 🖱️ por clic ·
-<span id="rate">0</span> ⏱️ por segundo
-</p>
-<hr>
-<div id="total">🏆 0</div>
-<small>Monedas totales conseguidas</small>
-</section>
+    function update() { save(); render(); }
+    $('coin').addEventListener('click', () => {
+      s.coins = Math.min(Number.MAX_SAFE_INTEGER, s.coins + s.power);
+      update();
+    });
 
-<button id="coin" class="coin">🪙</button>
-<p><small>¡Toca la moneda para ganar!</small></p>
+    $('upgrade').addEventListener('click', () => {
+      if (s.coins < s.clickCost) return;
+      s.coins -= s.clickCost;
+      s.power++;
+      s.clickCost = clickCostFor(s.power);
+      update();
+    });
+    $('auto').addEventListener('click', () => {
+      if (s.coins < s.autoCost) return;
+      s.coins -= s.autoCost;
+      s.rate++;
+      s.autoCost = autoCostFor(s.rate);
+    s.clickCost = clickCostFor(s.power);
+      update();
+    });
+    $('updates-toggle').addEventListener('click', () => {
+      const panel = $('updates-panel');
+      panel.hidden = !panel.hidden;
+      $('updates-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+      $('updates-toggle').textContent = panel.hidden ? '📋 Updates · NEW' : '📋 Cerrar Updates';
+    });
 
-<section class="panel">
-<h3>🛒 Tienda de mejoras</h3>
+    $('reset').addEventListener('click', () => {
+      if (!confirm('¿Borrar monedas y mejoras guardadas?')) return;
+      s = fresh();
+      update();
+    });
+    setInterval(() => {
+      if (s.rate > 0) {
+        s.coins = Math.min(Number.MAX_SAFE_INTEGER, s.coins + s.rate);
+        update();
+      }
+    }, 1000);
 
-<button class="buy" id="upgrade"></button>
-<div class="progress-wrap">
-<div class="progress-label">
-<span>Progreso mejora de clic</span>
-<strong id="click-percent">0%</strong>
-</div>
-<div class="progress-track"><div class="progress-fill" id="click-fill"></div></div>
-</div>
-
-<button class="buy" id="auto"></button>
-<div class="progress-wrap">
-<div class="progress-label">
-<span>Progreso autoclicker</span>
-<strong id="auto-percent">0%</strong>
-</div>
-<div class="progress-track"><div class="progress-fill" id="auto-fill"></div></div>
-</div>
-</section>
-
-<section class="panel">
-<h3>⚡ BOOST DE MONEDAS</h3>
-<div id="multiplier">x1.30</div>
-<p>Duración: <b>15 segundos</b></p>
-
-<div class="progress-wrap">
-<div class="progress-label">
-<span>Nivel del boost</span>
-<strong id="level">LV 0 / 100</strong>
-</div>
-<div class="progress-track">
-<div class="progress-fill" id="level-fill"></div>
-</div>
-</div>
-
-<button class="buy" id="buy-boost"></button>
-<button class="buy" id="activate-boost" style="background:#4ade80;color:#052e16" disabled>
-⚡ ACTIVAR BOOST
-</button>
-
-<div id="timer"></div>
-<p><small id="boost-info"></small></p>
-</section>
-
-<button class="menu-btn" id="open-updates">📋 UPDATES · HISTORIAL</button>
-
-<p id="msg" role="status"></p>
-<p><small>💾 Guardado automático</small></p>
-<button id="reset">Reiniciar partida</button>
-
-</div>
-
-<div id="updates-page">
-<section class="panel">
-<h2>📋 ACTUALIZACIONES</h2>
-<p><small>Historial de versiones</small></p>
-
-<div class="update-item">
-<h4>🆕 0.2 MAJOR UPDATE</h4>
-<p>
-• Nuevo sistema de boost.<br>
-• 100 niveles de mejora.<br>
-• Multiplicador progresivo x1.30 - x3.30.<br>
-• 15 segundos de duración.<br>
-• Contador de monedas totales.<br>
-• Tienda de boosts.
-</p>
-</div>
-
-<div class="update-item">
-<h4>0.1.5 Alpha – Progress Bars</h4>
-<p>Barras de progreso para las mejoras.</p>
-</div>
-
-<div class="update-item">
-<h4>0.1.4 Alpha – Optimization #2</h4>
-<p>Mejoras de optimización.</p>
-</div>
-
-<div class="update-item">
-<h4>0.1.3 Alpha – Optimization #1</h4>
-<p>Primera optimización del juego.</p>
-</div>
-
-<button class="menu-btn back" id="back-game">⬅ VOLVER AL JUEGO</button>
-</section>
-</div>
-
-</main>
-
-<script>
-const KEY='moneditas-clicker-save-v01';
-const $=id=>document.getElementById(id);
-const fmt=n=>Math.floor(n).toLocaleString('es-ES');
-
-function fresh(){
- return {
-  coins:0,totalCoins:0,power:1,rate:0,
-  boostLevel:0
- };
-}
-
-let s=fresh();
-let boostEnd=0;
-let lastTick=Date.now();
-
-const autoPrices=[50,80,130,210,340,550,850,1150,1500,2000,2700,3600,4700,6000,7600,9500,11800,14500,16800,19000,21300];
-const clickPrices=[10,20,35,55,85,130,200,300,450,650,900,1250,1600,2000,2600,3400,4400,5700,7400,9600,11600,13400];
-
-function autoCostFor(r){
- return autoPrices[r]??Math.ceil(21300*Math.pow(1.23,r-20));
-}
-function clickCostFor(p){
- return clickPrices[p-1]??Math.ceil(13400*Math.pow(1.25,p-22));
-}
-function boostCost(level){
- return Math.round(100*Math.pow(10000,(level-1)/99));
-}
-function boostMultiplier(level){
- return 1.3+Math.max(0,level-1)*(2/99);
-}
-
-let clickCost,autoCost;
-
-function save(){
- try{
-  localStorage.setItem(KEY,JSON.stringify(s));
- }catch(e){}
-}
-
-try{
- const old=JSON.parse(localStorage.getItem(KEY));
- if(old){
-  s={...fresh(),...old};
-  s.boostLevel=Math.max(0,Math.min(100,Number(s.boostLevel)||0));
-  s.coins=Math.max(0,Number(s.coins)||0);
-  s.totalCoins=Math.max(s.coins,Number(s.totalCoins)||s.coins);
-  s.power=Math.max(1,Number(s.power)||1);
-  s.rate=Math.max(0,Number(s.rate)||0);
- }
-}catch(e){}
-
-clickCost=clickCostFor(s.power);
-autoCost=autoCostFor(s.rate);
-
-function active(){
- return Date.now()<boostEnd;
-}
-function multiplier(){
- return active()?boostMultiplier(s.boostLevel):1;
-}
-function earn(amount){
- const gained=amount*multiplier();
- s.coins+=gained;
- s.totalCoins+=gained;
-}
-function progress(id,cost){
- const pct=Math.min(100,s.coins/cost*100);
- $(id+'-percent').textContent=Math.floor(pct)+'%';
- $(id+'-fill').style.width=pct+'%';
-}
-
-function render(){
- $('balance').textContent=fmt(s.coins);
- $('total').textContent='🏆 '+fmt(s.totalCoins);
- $('power').textContent=fmt(s.power);
- $('rate').textContent=fmt(s.rate);
-
- $('upgrade').textContent='👆 Mejorar clic (+1) · '+fmt(clickCost)+' 🪙';
- $('auto').textContent='🤖 Autoclicker (+1/s) · '+fmt(autoCost)+' 🪙';
-
- $('upgrade').disabled=s.coins<clickCost;
- $('auto').disabled=s.coins<autoCost;
-
- progress('click',clickCost);
- progress('auto',autoCost);
-
- const lv=s.boostLevel;
- $('level').textContent='LV '+lv+' / 100';
- $('level-fill').style.width=lv+'%';
- $('multiplier').textContent='x'+boostMultiplier(Math.max(1,lv)).toFixed(2);
-
- if(lv>=100){
-  $('buy-boost').textContent='🏆 BOOST NIVEL MÁXIMO';
-  $('buy-boost').disabled=true;
- }else{
-  const cost=boostCost(lv+1);
-  $('buy-boost').textContent='⬆️ Mejorar a LV '+(lv+1)+' · '+fmt(cost)+' 🪙';
-  $('buy-boost').disabled=s.coins<cost;
- }
-
- $('activate-boost').disabled=lv===0||active();
-
- $('boost-info').textContent=lv===0
-  ?'Compra el primer nivel para desbloquear el boost.'
-  :'Tu boost actual multiplica las ganancias por x'+boostMultiplier(lv).toFixed(2)+'.';
-}
-
-function update(){
- render();
- save();
-}
-
-$('coin').addEventListener('click',()=>{
- earn(s.power);
- update();
-});
-
-$('upgrade').addEventListener('click',()=>{
- if(s.coins<clickCost)return;
- s.coins-=clickCost;
- s.power++;
- clickCost=clickCostFor(s.power);
- update();
-});
-
-$('auto').addEventListener('click',()=>{
- if(s.coins<autoCost)return;
- s.coins-=autoCost;
- s.rate++;
- autoCost=autoCostFor(s.rate);
- update();
-});
-
-$('buy-boost').addEventListener('click',()=>{
- if(s.boostLevel>=100)return;
- const cost=boostCost(s.boostLevel+1);
- if(s.coins<cost)return;
- s.coins-=cost;
- s.boostLevel++;
- $('msg').textContent='✅ Boost mejorado a LV '+s.boostLevel+'!';
- update();
-});
-
-$('activate-boost').addEventListener('click',()=>{
- if(s.boostLevel===0||active())return;
- boostEnd=Date.now()+15000;
- $('msg').textContent='⚡ ¡Boost activado!';
- update();
-});
-
-function tick(){
- const now=Date.now();
- const elapsed=Math.min(10,(now-lastTick)/1000);
- lastTick=now;
-
- if(s.rate>0){
-  earn(s.rate*elapsed);
- }
-
- if(active()){
-  $('timer').textContent='⚡ '+Math.ceil((boostEnd-now)/1000)+' segundos restantes';
- }else if(boostEnd>0){
-  boostEnd=0;
-  $('timer').textContent='';
-  $('msg').textContent='Boost terminado.';
- }
-
- update();
-}
-
-$('open-updates').addEventListener('click',()=>{
- $('game-page').style.display='none';
- $('updates-page').style.display='block';
-});
-
-$('back-game').addEventListener('click',()=>{
- $('updates-page').style.display='none';
- $('game-page').style.display='block';
- render();
-});
-
-$('reset').addEventListener('click',()=>{
- if(!confirm('¿Borrar toda la partida guardada?'))return;
- s=fresh();
- boostEnd=0;
- clickCost=clickCostFor(s.power);
- autoCost=autoCostFor(s.rate);
- $('timer').textContent='';
- $('msg').textContent='Partida reiniciada.';
- update();
-});
-
-setInterval(tick,250);
-render();
-save();
-</script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    render();
+  </script>
 </body>
 </html>
-
-
