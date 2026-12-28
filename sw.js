@@ -1,4 +1,4 @@
-const CACHE = 'moneditas-013alpha';
+const CACHE = 'moneditas-014alpha';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
