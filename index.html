@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172554">
-<title>Moneditas Clicker 0.2 MAJOR UPDATE</title>
+<title>Moneditas Clicker 0.2</title>
 
 <style>
 *{box-sizing:border-box}
@@ -13,60 +13,37 @@ body{
  margin:0;
  background:linear-gradient(145deg,#172554,#312e81);
  color:white;
- font-family:system-ui,sans-serif
+ font-family:system-ui,sans-serif;
 }
-main{max-width:440px;margin:auto;padding:22px;text-align:center}
+main{max-width:460px;margin:auto;padding:20px;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.version{
- border:1px solid #fbbf24;
- color:#fbbf24;
- padding:6px 9px;
- border-radius:8px;
- font-size:11px;
- font-weight:bold
-}
-.panel{
- background:#ffffff1c;
- padding:18px;
- border-radius:16px;
- margin:16px 0
-}
+.version{border:1px solid #fbbf24;color:#fbbf24;padding:6px;border-radius:8px;font-size:11px;font-weight:bold}
+.panel{background:#ffffff1c;padding:18px;border-radius:16px;margin:15px 0}
 #balance{font-size:42px;font-weight:800}
-#total{font-size:20px;font-weight:700;color:#fbbf24}
-.coin{
- font-size:100px;
- border:0;
- background:none;
- cursor:pointer;
- touch-action:manipulation
-}
+#total{font-size:20px;font-weight:bold;color:#fbbf24}
+.coin{font-size:100px;border:0;background:none;cursor:pointer;touch-action:manipulation}
 .coin:active{transform:scale(.88)}
-.buy{
- width:100%;
- padding:14px;
- margin:7px 0;
- background:#fbbf24;
- border:0;
- border-radius:12px;
- font-weight:bold;
- font-size:15px;
- color:#422006;
- cursor:pointer
+.buy,.menu-btn{
+ width:100%;padding:13px;margin:7px 0;
+ background:#fbbf24;border:0;border-radius:12px;
+ font-weight:bold;font-size:14px;color:#422006;cursor:pointer;
 }
+.menu-btn{background:#38bdf8;color:#082f49}
 .buy:disabled{background:#64748b;color:white;cursor:not-allowed}
-.progress-wrap{text-align:left;margin:8px 2px 15px}
+.progress-wrap{text-align:left;margin:12px 2px}
 .progress-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
 .progress-track{height:11px;overflow:hidden;border-radius:999px;background:#0f172a99}
-.progress-fill{
- height:100%;
- background:linear-gradient(90deg,#38bdf8,#a78bfa);
- transition:width .2s
-}
-.stats{font-size:14px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .2s}
 small{color:#cbd5e1}
-#reset{color:white;background:none;border:0;text-decoration:underline;padding:15px;cursor:pointer}
+hr{border-color:#ffffff30}
 #multiplier{font-size:40px;font-weight:800;color:#fbbf24}
-#timer{font-size:22px;margin-top:12px;color:#4ade80;font-weight:bold}
+#timer{font-size:22px;color:#4ade80;font-weight:bold;margin-top:12px}
+#updates-page{display:none}
+.update-item{text-align:left;background:#ffffff12;padding:13px;border-radius:10px;margin:10px 0}
+.update-item h4{margin:0 0 5px;color:#fbbf24}
+.update-item p{margin:0;font-size:13px;color:#e2e8f0}
+.back{background:#64748b;color:white}
+#reset{color:white;background:none;border:0;text-decoration:underline;padding:15px;cursor:pointer}
 </style>
 </head>
 
@@ -78,17 +55,16 @@ small{color:#cbd5e1}
 <span class="version">0.2 MAJOR UPDATE</span>
 </div>
 
+<div id="game-page">
+
 <section class="panel">
 <div id="balance">0</div>
 <small>Monedas disponibles</small>
-
-<p class="stats">
-<span id="power">1</span> por clic ·
-<span id="rate">0</span> por segundo
+<p>
+<span id="power">1</span> 🖱️ por clic ·
+<span id="rate">0</span> ⏱️ por segundo
 </p>
-
 <hr>
-
 <div id="total">🏆 0</div>
 <small>Monedas totales conseguidas</small>
 </section>
@@ -100,33 +76,26 @@ small{color:#cbd5e1}
 <h3>🛒 Tienda de mejoras</h3>
 
 <button class="buy" id="upgrade"></button>
-
 <div class="progress-wrap">
 <div class="progress-label">
-<span>Progreso para mejorar el clic</span>
+<span>Progreso mejora de clic</span>
 <strong id="click-percent">0%</strong>
 </div>
-<div class="progress-track">
-<div class="progress-fill" id="click-fill"></div>
-</div>
+<div class="progress-track"><div class="progress-fill" id="click-fill"></div></div>
 </div>
 
 <button class="buy" id="auto"></button>
-
 <div class="progress-wrap">
 <div class="progress-label">
-<span>Progreso para mejorar autoclicker</span>
+<span>Progreso autoclicker</span>
 <strong id="auto-percent">0%</strong>
 </div>
-<div class="progress-track">
-<div class="progress-fill" id="auto-fill"></div>
-</div>
+<div class="progress-track"><div class="progress-fill" id="auto-fill"></div></div>
 </div>
 </section>
 
 <section class="panel">
 <h3>⚡ BOOST DE MONEDAS</h3>
-
 <div id="multiplier">x1.30</div>
 <p>Duración: <b>15 segundos</b></p>
 
@@ -141,9 +110,7 @@ small{color:#cbd5e1}
 </div>
 
 <button class="buy" id="buy-boost"></button>
-
-<button class="buy" id="activate-boost"
-style="background:#4ade80;color:#052e16" disabled>
+<button class="buy" id="activate-boost" style="background:#4ade80;color:#052e16" disabled>
 ⚡ ACTIVAR BOOST
 </button>
 
@@ -151,94 +118,122 @@ style="background:#4ade80;color:#052e16" disabled>
 <p><small id="boost-info"></small></p>
 </section>
 
+<button class="menu-btn" id="open-updates">📋 UPDATES · HISTORIAL</button>
+
 <p id="msg" role="status"></p>
 <p><small>💾 Guardado automático</small></p>
 <button id="reset">Reiniciar partida</button>
 
+</div>
+
+<div id="updates-page">
+<section class="panel">
+<h2>📋 ACTUALIZACIONES</h2>
+<p><small>Historial de versiones</small></p>
+
+<div class="update-item">
+<h4>🆕 0.2 MAJOR UPDATE</h4>
+<p>
+• Nuevo sistema de boost.<br>
+• 100 niveles de mejora.<br>
+• Multiplicador progresivo x1.30 - x3.30.<br>
+• 15 segundos de duración.<br>
+• Contador de monedas totales.<br>
+• Tienda de boosts.
+</p>
+</div>
+
+<div class="update-item">
+<h4>0.1.5 Alpha – Progress Bars</h4>
+<p>Barras de progreso para las mejoras.</p>
+</div>
+
+<div class="update-item">
+<h4>0.1.4 Alpha – Optimization #2</h4>
+<p>Mejoras de optimización.</p>
+</div>
+
+<div class="update-item">
+<h4>0.1.3 Alpha – Optimization #1</h4>
+<p>Primera optimización del juego.</p>
+</div>
+
+<button class="menu-btn back" id="back-game">⬅ VOLVER AL JUEGO</button>
+</section>
+</div>
+
 </main>
 
 <script>
-const key='moneditas-clicker-save-v01';
+const KEY='moneditas-clicker-save-v01';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.floor(n).toLocaleString('es-ES');
 
-const fresh=()=>({
- coins:0,
- totalCoins:0,
- power:1,
- rate:0,
- clickCost:10,
- autoCost:50,
- boostLevel:0
-});
+function fresh(){
+ return {
+  coins:0,totalCoins:0,power:1,rate:0,
+  boostLevel:0
+ };
+}
 
 let s=fresh();
 let boostEnd=0;
+let lastTick=Date.now();
 
-const autoPrices=[
- 50,80,130,210,340,550,850,1150,1500,2000,
- 2700,3600,4700,6000,7600,9500,11800,14500,
- 16800,19000,21300
-];
+const autoPrices=[50,80,130,210,340,550,850,1150,1500,2000,2700,3600,4700,6000,7600,9500,11800,14500,16800,19000,21300];
+const clickPrices=[10,20,35,55,85,130,200,300,450,650,900,1250,1600,2000,2600,3400,4400,5700,7400,9600,11600,13400];
 
-const clickPrices=[
- 10,20,35,55,85,130,200,300,450,650,
- 900,1250,1600,2000,2600,3400,4400,5700,
- 7400,9600,11600,13400
-];
-
-const autoCostFor=r=>
- autoPrices[r]??Math.ceil(21300*Math.pow(1.23,r-20));
-
-const clickCostFor=p=>
- clickPrices[p-1]??Math.ceil(13400*Math.pow(1.25,p-22));
-
-// 100 niveles: coste de 100 a 1.000.000
+function autoCostFor(r){
+ return autoPrices[r]??Math.ceil(21300*Math.pow(1.23,r-20));
+}
+function clickCostFor(p){
+ return clickPrices[p-1]??Math.ceil(13400*Math.pow(1.25,p-22));
+}
 function boostCost(level){
  return Math.round(100*Math.pow(10000,(level-1)/99));
 }
-
-// LV1 = x1.30 | LV100 = x3.30
 function boostMultiplier(level){
  return 1.3+Math.max(0,level-1)*(2/99);
 }
 
-try{
- const saved=JSON.parse(localStorage.getItem(key));
- if(saved){
-  s={...fresh(),...saved};
-  if(!Number.isFinite(s.totalCoins))s.totalCoins=s.coins;
-  s.boostLevel=Math.max(0,Math.min(100,s.boostLevel||0));
- }
-}catch(e){}
-
-s.clickCost=clickCostFor(s.power);
-s.autoCost=autoCostFor(s.rate);
+let clickCost,autoCost;
 
 function save(){
  try{
-  localStorage.setItem(key,JSON.stringify(s));
+  localStorage.setItem(KEY,JSON.stringify(s));
  }catch(e){}
 }
+
+try{
+ const old=JSON.parse(localStorage.getItem(KEY));
+ if(old){
+  s={...fresh(),...old};
+  s.boostLevel=Math.max(0,Math.min(100,Number(s.boostLevel)||0));
+  s.coins=Math.max(0,Number(s.coins)||0);
+  s.totalCoins=Math.max(s.coins,Number(s.totalCoins)||s.coins);
+  s.power=Math.max(1,Number(s.power)||1);
+  s.rate=Math.max(0,Number(s.rate)||0);
+ }
+}catch(e){}
+
+clickCost=clickCostFor(s.power);
+autoCost=autoCostFor(s.rate);
 
 function active(){
  return Date.now()<boostEnd;
 }
-
 function multiplier(){
  return active()?boostMultiplier(s.boostLevel):1;
 }
-
 function earn(amount){
  const gained=amount*multiplier();
  s.coins+=gained;
  s.totalCoins+=gained;
 }
-
 function progress(id,cost){
- const percent=Math.min(100,s.coins/cost*100);
- $(id+'-percent').textContent=Math.floor(percent)+'%';
- $(id+'-fill').style.width=percent+'%';
+ const pct=Math.min(100,s.coins/cost*100);
+ $(id+'-percent').textContent=Math.floor(pct)+'%';
+ $(id+'-fill').style.width=pct+'%';
 }
 
 function render(){
@@ -247,33 +242,26 @@ function render(){
  $('power').textContent=fmt(s.power);
  $('rate').textContent=fmt(s.rate);
 
- $('upgrade').textContent=
-  '👆 Mejorar clic (+1) · '+fmt(s.clickCost)+' 🪙';
+ $('upgrade').textContent='👆 Mejorar clic (+1) · '+fmt(clickCost)+' 🪙';
+ $('auto').textContent='🤖 Autoclicker (+1/s) · '+fmt(autoCost)+' 🪙';
 
- $('auto').textContent=
-  '🤖 Autoclicker (+1/s) · '+fmt(s.autoCost)+' 🪙';
+ $('upgrade').disabled=s.coins<clickCost;
+ $('auto').disabled=s.coins<autoCost;
 
- $('upgrade').disabled=s.coins<s.clickCost;
- $('auto').disabled=s.coins<s.autoCost;
-
- progress('click',s.clickCost);
- progress('auto',s.autoCost);
+ progress('click',clickCost);
+ progress('auto',autoCost);
 
  const lv=s.boostLevel;
-
  $('level').textContent='LV '+lv+' / 100';
  $('level-fill').style.width=lv+'%';
-
- $('multiplier').textContent=
-  'x'+boostMultiplier(Math.max(1,lv)).toFixed(2);
+ $('multiplier').textContent='x'+boostMultiplier(Math.max(1,lv)).toFixed(2);
 
  if(lv>=100){
   $('buy-boost').textContent='🏆 BOOST NIVEL MÁXIMO';
   $('buy-boost').disabled=true;
  }else{
   const cost=boostCost(lv+1);
-  $('buy-boost').textContent=
-   '⬆️ Mejorar a LV '+(lv+1)+' · '+fmt(cost)+' 🪙';
+  $('buy-boost').textContent='⬆️ Mejorar a LV '+(lv+1)+' · '+fmt(cost)+' 🪙';
   $('buy-boost').disabled=s.coins<cost;
  }
 
@@ -281,13 +269,12 @@ function render(){
 
  $('boost-info').textContent=lv===0
   ?'Compra el primer nivel para desbloquear el boost.'
-  :'Tu boost actual multiplica las ganancias por x'+
-   boostMultiplier(lv).toFixed(2)+'.';
+  :'Tu boost actual multiplica las ganancias por x'+boostMultiplier(lv).toFixed(2)+'.';
 }
 
 function update(){
- save();
  render();
+ save();
 }
 
 $('coin').addEventListener('click',()=>{
@@ -296,77 +283,83 @@ $('coin').addEventListener('click',()=>{
 });
 
 $('upgrade').addEventListener('click',()=>{
- if(s.coins<s.clickCost)return;
- s.coins-=s.clickCost;
+ if(s.coins<clickCost)return;
+ s.coins-=clickCost;
  s.power++;
- s.clickCost=clickCostFor(s.power);
+ clickCost=clickCostFor(s.power);
  update();
 });
 
 $('auto').addEventListener('click',()=>{
- if(s.coins<s.autoCost)return;
- s.coins-=s.autoCost;
+ if(s.coins<autoCost)return;
+ s.coins-=autoCost;
  s.rate++;
- s.autoCost=autoCostFor(s.rate);
+ autoCost=autoCostFor(s.rate);
  update();
 });
 
 $('buy-boost').addEventListener('click',()=>{
  if(s.boostLevel>=100)return;
-
  const cost=boostCost(s.boostLevel+1);
  if(s.coins<cost)return;
-
  s.coins-=cost;
  s.boostLevel++;
-
- $('msg').textContent=
-  '✅ ¡Boost mejorado a LV '+s.boostLevel+'!';
-
+ $('msg').textContent='✅ Boost mejorado a LV '+s.boostLevel+'!';
  update();
 });
 
 $('activate-boost').addEventListener('click',()=>{
  if(s.boostLevel===0||active())return;
-
  boostEnd=Date.now()+15000;
  $('msg').textContent='⚡ ¡Boost activado!';
  update();
 });
 
 function tick(){
- if(active()){
-  $('timer').textContent=
-   '⚡ '+Math.ceil((boostEnd-Date.now())/1000)+
-   ' segundos restantes';
- }else{
-  if(boostEnd>0){
-   boostEnd=0;
-   $('timer').textContent='';
-   $('msg').textContent='Boost terminado.';
-   update();
-  }
- }
+ const now=Date.now();
+ const elapsed=Math.min(10,(now-lastTick)/1000);
+ lastTick=now;
 
  if(s.rate>0){
-  earn(s.rate);
-  update();
+  earn(s.rate*elapsed);
  }
+
+ if(active()){
+  $('timer').textContent='⚡ '+Math.ceil((boostEnd-now)/1000)+' segundos restantes';
+ }else if(boostEnd>0){
+  boostEnd=0;
+  $('timer').textContent='';
+  $('msg').textContent='Boost terminado.';
+ }
+
+ update();
 }
+
+$('open-updates').addEventListener('click',()=>{
+ $('game-page').style.display='none';
+ $('updates-page').style.display='block';
+});
+
+$('back-game').addEventListener('click',()=>{
+ $('updates-page').style.display='none';
+ $('game-page').style.display='block';
+ render();
+});
 
 $('reset').addEventListener('click',()=>{
  if(!confirm('¿Borrar toda la partida guardada?'))return;
-
  s=fresh();
  boostEnd=0;
- update();
-
+ clickCost=clickCostFor(s.power);
+ autoCost=autoCostFor(s.rate);
  $('timer').textContent='';
  $('msg').textContent='Partida reiniciada.';
+ update();
 });
 
-setInterval(tick,1000);
+setInterval(tick,250);
 render();
+save();
 </script>
 </body>
 </html>
