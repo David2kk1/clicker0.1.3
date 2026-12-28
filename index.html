@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Moneditas Clicker 0.1.3Alpha</title>
+  <style>
+    body { margin: 0; background: linear-gradient(145deg,#172554,#312e81); color: white; font-family: system-ui,sans-serif; }
+    main { max-width: 440px; margin: auto; padding: 22px; text-align: center; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .version { border: 1px solid white; padding: 5px; border-radius: 8px; font-size: 12px; white-space: nowrap; }
+    .panel { background: #ffffff1c; padding: 18px; border-radius: 16px; margin: 16px 0; }
+    button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .coin { font-size: 100px; border: 0; background: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .coin:active { transform: scale(.88); }
+    .buy { width: 100%; padding: 15px; margin: 7px 0; background: #fbbf24; border: 0; border-radius: 12px; font-weight: bold; font-size: 15px; color: #422006; }
+    .buy:disabled { background: #64748b; color: white; cursor: not-allowed; }
+    #updates-toggle { background: #38bdf8; color: #082f49; border: 0; border-radius: 12px; padding: 13px 22px; font-weight: 800; }
+    #updates-panel { text-align: left; }
+    #updates-panel[hidden] { display: none; }
+    #updates-panel li { margin: 7px 0; }
+    #reset { color: white; background: none; border: 0; text-decoration: underline; padding: 15px; }
+    small { color: #cbd5e1; }
+    #balance { font-size: 42px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <h2>🪙 Moneditas Clicker</h2>
+      <span class="version">0.1.3Alpha</span>
+    </div>
+    <section class="panel">
+      <div id="balance">0</div>
+      <small>Monedas disponibles</small>
+      <p><span id="power">1</span> por clic · <span id="rate">0</span> por segundo</p>
+    </section>
+    <button id="coin" class="coin" type="button" aria-label="Ganar monedas">🪙</button>
+    <p><small>¡Toca la moneda para ganar!</small></p>
+    <section class="panel">
+      <h3>🛒 Tienda de mejoras</h3>
+      <button class="buy" id="upgrade" type="button"></button>
+      <button class="buy" id="auto" type="button"></button>
+    </section>
+    <button id="updates-toggle" type="button" aria-expanded="false" aria-controls="updates-panel">📋 Updates · NEW</button>
+    <section class="panel" id="updates-panel" hidden>
+      <h3>📋 Historial de actualizaciones</h3>
+      <h4>⚖️ 0.1.3Alpha - Optimizacion #1</h4>
+      <ul>
+        <li>Reequilibrado el precio del autoclicker: el salto de 8/s a 9/s baja de 3.509 a 1.500 monedas.</li>
+        <li>Costes del autoclicker ajustados progresivamente para que la mejora no se vuelva demasiado cara tan pronto.</li>
+        <li>Las partidas guardadas mantienen monedas, potencia de clic y producción; el coste del autoclicker se adapta al nuevo equilibrio.</li>
+      </ul>
+      <h4>📱 0.1.2Alpha · Correcciones móviles</h4>
+      <ul><li>Eliminado el recuadro azul al tocar la moneda.</li><li>Código HTML organizado para futuras actualizaciones.</li></ul>
+      <h4>🟢 0.1.1Alpha · Updates</h4>
+      <ul><li>Nuevo apartado Updates con historial de versiones.</li></ul>
+      <h4>🪙 0.1Alpha · Lanzamiento inicial</h4>
+      <ul><li>Monedas por clic, tienda de mejoras y autoclickers.</li><li>Guardado automático y versión web móvil.</li></ul>
+    </section>
+    <p><small id="save">💾 Guardado automático</small></p>
+    <button id="reset" type="button">Reiniciar partida</button>
+    <p id="msg" role="status"></p>
+  </main>
+  <script>
+    // Mantener esta clave permite recuperar partidas de las versiones anteriores.
+    const key = 'moneditas-clicker-save-v01';
+    const fresh = () => ({ coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50 });
+    // Precio de la siguiente mejora según la producción actual del autoclicker.
+    const autoPrices = [50, 80, 130, 210, 340, 550, 850, 1150, 1500, 2000, 2700, 3600, 4700, 6000, 7600, 9500, 11800, 14500];
+    const autoCostFor = rate => autoPrices[rate] ?? Math.ceil(autoPrices[autoPrices.length - 1] * Math.pow(1.23, rate - autoPrices.length + 1));
+    const $ = id => document.getElementById(id);
+    const fmt = n => Math.floor(n).toLocaleString('es-ES');
+    let s = fresh();
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      const fields = ['coins', 'power', 'rate', 'clickCost', 'autoCost'];
+      if (saved && fields.every(k => Number.isSafeInteger(saved[k]) && saved[k] >= 0)
+          && saved.power >= 1 && saved.clickCost >= 1 && saved.autoCost >= 1) {
+        s = saved;
+        $('msg').textContent = '✅ Partida recuperada';
+      }
+    } catch (error) {
+      $('save').textContent = '⚠️ No se pudo leer la partida guardada';
+    }
+    // Recalcular el coste para aplicar el nuevo balance también a partidas anteriores.
+    s.autoCost = autoCostFor(s.rate);
+
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(s));
+        $('save').textContent = '💾 Guardado automático activo';
+      } catch (error) {
+        $('save').textContent = '⚠️ Guardado no disponible';
+      }
+    }
+    function render() {
+      $('balance').textContent = fmt(s.coins);
+      $('power').textContent = fmt(s.power);
+      $('rate').textContent = fmt(s.rate);
+      $('upgrade').textContent = '👆 Mejorar clic (+1) · ' + fmt(s.clickCost) + ' 🪙';
+      $('auto').textContent = '🤖 Autoclicker (+1/s) · ' + fmt(s.autoCost) + ' 🪙';
+      $('upgrade').disabled = s.coins < s.clickCost;
+      $('auto').disabled = s.coins < s.autoCost;
+    }
+
+    function update() { save(); render(); }
+    $('coin').addEventListener('click', () => {
+      s.coins = Math.min(Number.MAX_SAFE_INTEGER, s.coins + s.power);
+      update();
+    });
+
+    $('upgrade').addEventListener('click', () => {
+      if (s.coins < s.clickCost) return;
+      s.coins -= s.clickCost;
+      s.power++;
+      s.clickCost = Math.min(Number.MAX_SAFE_INTEGER, Math.ceil(s.clickCost * 1.6));
+      update();
+    });
+    $('auto').addEventListener('click', () => {
+      if (s.coins < s.autoCost) return;
+      s.coins -= s.autoCost;
+      s.rate++;
+      s.autoCost = autoCostFor(s.rate);
+      update();
+    });
+    $('updates-toggle').addEventListener('click', () => {
+      const panel = $('updates-panel');
+      panel.hidden = !panel.hidden;
+      $('updates-toggle').setAttribute('aria-expanded', String(!panel.hidden));
+      $('updates-toggle').textContent = panel.hidden ? '📋 Updates · NEW' : '📋 Cerrar Updates';
+    });
+
+    $('reset').addEventListener('click', () => {
+      if (!confirm('¿Borrar monedas y mejoras guardadas?')) return;
+      s = fresh();
+      update();
+    });
+    setInterval(() => {
+      if (s.rate > 0) {
+        s.coins = Math.min(Number.MAX_SAFE_INTEGER, s.coins + s.rate);
+        update();
+      }
+    }, 1000);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    render();
+  </script>
+</body>
+</html>
