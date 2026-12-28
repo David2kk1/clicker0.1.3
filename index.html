@@ -97,7 +97,7 @@
     const autoCostFor = rate => autoPrices[rate] ?? Math.ceil(autoPrices[autoPrices.length - 1] * Math.pow(1.23, rate - autoPrices.length + 1));
     // Precio de la siguiente mejora de clic según la potencia actual.
     // 14 monedas/clic -> 15 monedas/clic cuesta 2.000 monedas.
-    const clickPrices = [10, 20, 35, 55, 85, 130, 200, 300, 450, 650, 900, 1250, 1600, 2000, 2600, 3400, 4400, 5700, 7400, 9600];
+    const clickPrices = [10, 20, 35, 55, 85, 130, 200, 300, 450, 650, 900, 1250, 1600, 2000, 2600, 3400, 4400, 5700, 7400, 9600, 11600, 13400];
     const clickCostFor = power => clickPrices[power - 1] ?? Math.ceil(clickPrices[clickPrices.length - 1] * Math.pow(1.25, power - clickPrices.length));
     const $ = id => document.getElementById(id);
     const fmt = n => Math.floor(n).toLocaleString('es-ES');
