@@ -93,7 +93,7 @@
     const key = 'moneditas-clicker-save-v01';
     const fresh = () => ({ coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50 });
     // Precio de la siguiente mejora según la producción actual del autoclicker.
-    const autoPrices = [50, 80, 130, 210, 340, 550, 850, 1150, 1500, 2000, 2700, 3600, 4700, 6000, 7600, 9500, 11800, 14500];
+    const autoPrices = [50, 80, 130, 210, 340, 550, 850, 1150, 1500, 2000, 2700, 3600, 4700, 6000, 7600, 9500, 11800, 14500, 16800, 19000, 21300];
     const autoCostFor = rate => autoPrices[rate] ?? Math.ceil(autoPrices[autoPrices.length - 1] * Math.pow(1.23, rate - autoPrices.length + 1));
     // Precio de la siguiente mejora de clic según la potencia actual.
     // 14 monedas/clic -> 15 monedas/clic cuesta 2.000 monedas.
