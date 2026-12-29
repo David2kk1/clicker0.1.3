@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Moneditas Clicker 0.2.3Alpha</title>
+  <title>Moneditas Clicker 0.3Alpha</title>
   <style>
     :root { --gold: #fcd34d; --muted: #cbd5e1; --upgrade-bg: #303c5c; --panel-bg: #ffffff0b; }
     body { margin: 0; min-height: 100vh; background: linear-gradient(145deg,#111827,#20274a); color: white; font-family: system-ui,sans-serif; }
@@ -81,13 +81,23 @@
     .tag { display:inline-block; padding:4px 8px; border-radius:6px; background:#17453f; color:#98f5cf; font:bold 11px system-ui; letter-spacing:1px }
     .balance { background:#173857; color:#a5ddff }
     .fix { background:#394256; color:#edf1fa }
+    .brand {text-align:left}
+    .brand h2 {margin:0 0 4px}
+    #xp-progress {flex:none; padding:6px; border-radius:50%;background:conic-gradient(#b69afa var(--fill,0%),#384364 0)}
+    .ring {display:grid;place-content:center;background:#1a203a;border-radius:50%;width:70px;height:70px;line-height:1.1}
+    .ring strong {font-size:26px}
+    .ring small {font-size:11px;color:#cfbcff}
+    #xp-total {display:block;margin-top:5px}
+    #toast {max-height:40vh;overflow:hidden}
   </style>
 </head>
 <body>
   <main>
     <div class="top">
-      <h2>🪙 Moneditas Clicker</h2>
-      <span class="version">0.2.3Alpha</span>
+      <div class="brand"><h2>🪙 Moneditas Clicker</h2><small>0.3Alpha</small></div>
+      <div id="xp-progress" role="progressbar" aria-label="Experiencia del nivel" aria-valuemin="0" aria-valuemax="100">
+        <div class="ring"><small>LV.</small><strong id="level">1</strong><small id="xp-percent">0%</small></div>
+      </div>
     </div>
     <nav class="tabs" aria-label="Secciones">
       <button class="tab" id="play-toggle" type="button" aria-pressed="true" aria-controls="play">🎮 Juego</button>
@@ -101,9 +111,8 @@
         <p><span id="power">1</span> por clic · <span id="rate">0</span> por segundo de media</p>
       </section>
       <section class="panel level-panel" aria-label="Nivel del jugador">
-        <div class="level-head"><strong class="level-title">⭐ Nivel <span id="level">1</span></strong><span class="xp-readout" id="xp-label">0 / 500 XP</span></div>
-        <div class="progress-track xp-track" role="progressbar" id="xp-progress" aria-label="Progreso de nivel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="xp-fill"></div></div>
-        <div class="progress-label"><strong id="xp-percent">0%</strong><span id="next-level">Nivel 2</span></div>
+        <div class="level-head"><strong id="xp-label"></strong><small id="next-level"></small></div>
+        <small id="xp-total"></small>
         <div class="reward"><strong>🎁 Próxima recompensa</strong><small id="next-reward">x1,5 monedas durante 1 minuto</small></div>
         <div id="boost" hidden>⚡ BONUS ACTIVO · <span id="boost-mult"></span> · <span id="boost-time"></span><small id="queued"></small></div>
       </section>
@@ -135,11 +144,12 @@
         <div class="level-head"><strong id="total-title">🏆 Progreso total</strong><strong class="cost" style="width:auto" id="total-count"></strong></div>
         <div class="progress-track" id="total-progress" role="progressbar" aria-labelledby="total-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="total-fill"></div></div><small id="total-percent"></small>
       </div>
+      <small>★ +100 EXP · ★★ +500 EXP · ★★★ +1.500 EXP</small>
       <article class="panel award" id="a-clicks">
         <div class="level-head"><strong id="a-clicks-title">👆 Clics realizados</strong><span class="stars" role="img" id="a-clicks-stars"><span id="a-clicks-on"></span><i id="a-clicks-off"></i></span></div>
         <div class="progress-label"><span id="a-clicks-value"></span><strong id="a-clicks-percent"></strong></div>
         <div class="progress-track" id="a-clicks-progress" role="progressbar" aria-labelledby="a-clicks-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-clicks-fill"></div></div>
-        <small>Metas · 1 · 1.000 · 5.000</small>
+        <small>Metas · 1 · 10.000 · 100.000</small>
       </article>
       <article class="panel award" id="a-generated">
         <div class="level-head"><strong id="a-generated-title">🪙 Monedas generadas</strong><span class="stars" role="img" id="a-generated-stars"><span id="a-generated-on"></span><i id="a-generated-off"></i></span></div>
@@ -163,7 +173,7 @@
         <div class="level-head"><strong id="a-robot-title">🖱️ Manos libres</strong><span class="stars" role="img" id="a-robot-stars"><span id="a-robot-on"></span><i id="a-robot-off"></i></span></div>
         <div class="progress-label"><span id="a-robot-value"></span><strong id="a-robot-percent"></strong></div>
         <div class="progress-track" id="a-robot-progress" role="progressbar" aria-labelledby="a-robot-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-robot-fill"></div></div>
-        <small>Metas · LV. 1 · 25 · 100</small>
+        <small>Metas · LV. 1 · 10 · 20</small>
       </article>
       <article class="panel award" id="a-power">
         <div class="level-head"><strong id="a-power-title">💪 Potencia de clic</strong><span class="stars" role="img" id="a-power-stars"><span id="a-power-on"></span><i id="a-power-off"></i></span></div>
@@ -204,6 +214,16 @@
     </section>
     <section class="panel" id="updates-panel" hidden>
       <h2>📋 Historial de actualizaciones</h2>
+      <article class="major-update">
+        <div class="major-label">★ MAJOR UPDATE ★</div>
+        <div class="major-version">0.3Alpha</div>
+        <h3 class="major-title">EXPERIENCE REVAMP</h3>
+        <p>¡Rumbo al millón de EXP! Sigue tu nivel en el círculo de arriba a la derecha.</p>
+        <ul><li>Ganas 1 EXP por segundo de juego y por cada clic manual o automático. Cada mejora suma 25 EXP.</li>
+        <li>Las estrellas dan 100, 500 y 1.500 EXP automáticamente, incluidas las que ya tenías.</li>
+        <li>El nivel 100 se alcanza con 1.000.000 EXP. Los multiplicadores solo afectan a las monedas.</li>
+        <li>AutoClick llega hasta 2 clics/s. Manos libres se consigue en los niveles 1, 10 y 20. El reto de clics manuales pide 1, 10.000 y 100.000 clics.</li></ul>
+      </article>
       <article class="entry">
         <span class="tag">NEW</span>
         <h3>🖱️ 0.2.3Alpha · AutoClick</h3>
@@ -283,14 +303,8 @@
     const MAX = Number.MAX_SAFE_INTEGER;
     const CLICK_PRICES = [10, 20, 35, 55, 85, 130, 200, 300, 450, 650, 900, 1250, 1600, 2000, 2600, 3400, 4400, 5700, 7400, 9600];
     const AUTO_PRICES = [50, 80, 130, 210, 340, 550, 850, 1150, 1500, 2000, 2700, 3600, 4700, 6000, 7600, 9500, 11800, 14500];
-    const GOALS = [500, 2000, 5000, 12000, 25000, 41250, 68062];
-    // Cada posición corresponde al incremento por década del nivel de partida.
-    const increments = [5000, 5000, 10000, 20000, 30000, 50000, 75000, 100000, 150000, 200000];
-    let needed = 40000;
-    for (let from = 8; from < 100; from++) {
-      if (from > 8) needed += increments[Math.floor(from / 10)];
-      GOALS.push(GOALS.at(-1) + needed);
-    }
+    const GOALS = Array.from({length:99}, (_, i) => Math.round(1000000 * (i+1) ** 2 / 9801));
+    const STAR_EXP = [100, 500, 1500];
     const REWARDS = [[1.5, 60], [2, 60], [1.5, 120], [2, 120], [3, 60]];
     const priceFor = (prices, index, growth) => prices[index] ??
       Math.min(MAX, Math.ceil(prices[prices.length - 1] * growth ** (index - prices.length + 1)));
@@ -298,7 +312,7 @@
     const autoCostFor = rate => priceFor(AUTO_PRICES, rate, 1.23);
     const robotCostFor = level => Math.ceil(10000 * 1.05 ** level);
     const UPGRADES = {
-      robot: { field: 'robot', cost: 'robotCost', price: robotCostFor, button: 'robot', label: '🖱️ AutoClick (+0,1 clics/s)', limit: 100 },
+      robot: { field: 'robot', cost: 'robotCost', price: robotCostFor, button: 'robot', label: '🖱️ AutoClick (+0,1 clics/s)', limit: 20 },
       click: { field: 'power', cost: 'clickCost', price: clickCostFor, button: 'upgrade', label: '👆 Mejorar clic (+1)' },
       auto: { field: 'rate', cost: 'autoCost', price: autoCostFor, button: 'auto', label: '🤖 Generador de monedas (+1/s)' }
     };
@@ -308,10 +322,10 @@
     const addCapped = (a, b) => a + Math.min(MAX - a, b);
     const percent = (amount, target) => target <= 0 ? 100 : Math.max(0, Math.min(100, Math.floor(amount / target * 100)));
 
-    const ACHIEVEMENTS = [["clicks", "👆 Clics realizados", [1, 1000, 5000]],
+    const ACHIEVEMENTS = [["clicks", "👆 Clics realizados", [1, 10000, 100000]],
       ["generated", "🪙 Monedas generadas", [1000, 100000, 5000000]],
       ["spent", "💸 Monedas gastadas", [500, 50000, 2500000]],
-      ["robot", "🖱️ Manos libres", [1, 25, 100]],
+      ["robot", "🖱️ Manos libres", [1, 10, 20]],
       ["auto", "🤖 Generador de monedas", [1, 15, 40]],
       ["power", "💪 Potencia de clic", [5, 20, 40]],
       ["level", "⭐ Nivel de jugador", [2, 10, 15]],
@@ -322,7 +336,7 @@
     // 02. Estado y validación de partidas
     const fresh = () => ({
       coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50, robot: 0, robotCost: 10000, tenths: 0,
-      xp: 0, level: 1, coinCarry: 0, boosts: [], clicks: 0, spent: 0, peak: 0, playedMs: 0
+      schema: 3, paid: {}, generated: 0, retired: 0, xp: 0, level: 1, coinCarry: 0, boosts: [], clicks: 0, spent: 0, peak: 0, playedMs: 0
     });
     function hasNextLevel(level) {
       return level <= GOALS.length;
@@ -334,7 +348,16 @@
     }
     function normalize(raw) {
       if (!raw || !integer(raw.coins) || !integer(raw.power) || raw.power < 1 || !integer(raw.rate)) return null;
-      const robot = integer(raw.robot) ? Math.min(100, raw.robot) : 0;
+      const oldRobot = integer(raw.robot) ? Math.min(100, raw.robot) : 0;
+      const robot = Math.min(20, oldRobot);
+      const retired = raw.schema === 3 && integer(raw.retired) ? raw.retired : oldRobot - robot;
+      let refund = 0;
+      for (let n = robot; n < oldRobot; n++) refund += robotCostFor(n);
+      const paid = {};
+      for (const [key] of ACHIEVEMENTS) {
+        const count = raw.paid?.[key];
+        if (integer(count)) paid[key] = Math.min(3, count);
+      }
       const xp = integer(raw.xp) ? raw.xp : 0;
       const boosts = [];
       if (Array.isArray(raw.boosts)) {
@@ -348,7 +371,8 @@
       }
       return {
         robot, robotCost: robotCostFor(robot), tenths: integer(raw.tenths) && raw.tenths < 10 ? raw.tenths : 0,
-        coins: raw.coins, power: raw.power, rate: raw.rate,
+        schema: 3, paid, retired, generated: integer(raw.generated) ? raw.generated : xp,
+        coins: addCapped(raw.coins, refund), power: raw.power, rate: raw.rate,
         clickCost: clickCostFor(raw.power), autoCost: autoCostFor(raw.rate),
         clicks: integer(raw.clicks) ? raw.clicks : 0,
         spent: integer(raw.spent) ? raw.spent : 0,
@@ -389,15 +413,24 @@
     let lastSaved = Date.now();
     let previousSnapshot = null;
     let preserveCorrupt = null;
+    function safelyArchived(raw) {
+      try {
+        if (JSON.parse(raw).schema !== 3 && !localStorage.getItem(SAVE_KEY + '-pre03'))
+          localStorage.setItem(SAVE_KEY + '-pre03', raw);
+        return true;
+      } catch { return false; }
+    }
     function load() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         const primary = parseSave(raw);
         if (primary) {
+          migrating = JSON.parse(raw).schema !== 3;
           s = primary;
+          if (!safelyArchived(raw)) text('msg', 'Aviso: no se pudo crear la copia previa.');
           previousSnapshot = JSON.stringify(primary);
           dirty = raw !== previousSnapshot;
-          text('msg', '✅ Partida recuperada');
+          if (!$('msg').textContent) text('msg', '✅ Partida recuperada');
           return;
         }
         const backup = parseSave(localStorage.getItem(BACKUP_KEY));
@@ -469,11 +502,9 @@
       s.coinCarry = carry;
       s.coins += gained;
       s.peak = Math.max(s.peak, s.coins);
-      s.xp = addCapped(s.xp, gained);
-      const leveledUp = grantLevels(now);
-      if (leveledUp) dirty = true;
+      s.generated = addCapped(s.generated, gained);
       render(now);
-      save(leveledUp, now);
+      save(false, now);
     }
 
     // 06. Tienda: una única función de compra para todas las mejoras
@@ -486,6 +517,7 @@
       s.spent = addCapped(s.spent, s[upgrade.cost]);
       s.coins -= s[upgrade.cost];
       s[upgrade.field]++;
+      s.xp = addCapped(s.xp, 25);
       s[upgrade.cost] = upgrade.price(s[upgrade.field]);
       dirty = true;
       const now = Date.now();
@@ -510,13 +542,18 @@
       const current = Math.max(0, s.xp - previous);
       const required = target - previous;
       text('level', fmt(s.level));
-      text('xp-label', maxLevel ? 'Nivel máximo' : fmt(current) + ' / ' + fmt(required) + ' XP');
-      setProgress('xp', maxLevel ? 100 : percent(current, required));
+      text('xp-label', maxLevel ? 'Nivel máximo' : fmt(current) + ' / ' + fmt(required) + ' EXP');
+      const pct = maxLevel ? 100 : percent(current, required);
+      text('xp-percent', pct + '%');
+      $('xp-progress').style.setProperty('--fill', pct + '%');
+      attr('xp-progress', 'aria-valuenow', String(pct));
+      attr('xp-progress', 'aria-valuetext', 'Nivel ' + s.level + ', ' + pct + '%');
+      text('xp-total', 'EXP total · ' + fmt(s.xp) + ' / 1.000.000');
       text('next-level', maxLevel ? 'Nivel máximo' : 'Nivel ' + fmt(s.level + 1));
       const [nextMult, seconds] = reward(s.level);
       text('next-reward', maxLevel ? 'Todas las recompensas desbloqueadas' :
         multiplierLabel(nextMult) + ' monedas durante ' + durationLabel(seconds));
-      text('gain-label', '+' + decimal(s.power * mult) + ' monedas por clic');
+      text('gain-label', '+' + decimal(s.power * mult) + ' monedas por clic · +1 EXP');
       hidden('boost', s.boosts.length === 0);
       if (s.boosts.length) {
         text('boost-mult', multiplierLabel(mult));
@@ -536,6 +573,7 @@
       setProgress(type, capped ? 100 : percent(s.coins, s[upgrade.cost]), capped || available);
     }
     function render(now) {
+      checkAwards(now);
       const mult = multiplier();
       text('balance', fmt(s.coins));
       text('power', decimal(Math.min(MAX, s.power * mult)));
@@ -546,24 +584,25 @@
       renderUpgrade('click');
       renderUpgrade('auto');
       renderUpgrade('robot');
-      checkAwards(now);
     }
     // Los contadores son acumulativos. El saldo se evalúa por su récord histórico.
     const HOUR = 3600000;
     let lastTime = null;
-    let previousStars = {};
+    let migrating = false;
     let toastUntil = 0;
     let awardView = false;
     function trackTime(now) {
       if (lastTime === null || now <= lastTime) return;
+      const prior = Math.floor(s.playedMs / 1000);
       s.playedMs = addCapped(s.playedMs, now - lastTime);
+      s.xp = addCapped(s.xp, Math.floor(s.playedMs / 1000) - prior);
       lastTime = now;
       dirty = true;
     }
     function awardValues() {
       return {
-        clicks: s.clicks, generated: s.xp, spent: s.spent, auto: s.rate,
-        power: s.power, level: s.level, robot: s.robot, bought: addCapped(addCapped(s.power - 1, s.rate), s.robot),
+        clicks: s.clicks, generated: s.generated, spent: s.spent, auto: s.rate,
+        power: s.power, level: s.level, robot: s.robot, bought: addCapped(addCapped(s.power - 1, s.rate), s.robot + s.retired),
         rewards: Math.max(0, s.level - 1 - Math.max(0, s.boosts.length - 1)),
         hours: s.playedMs / HOUR, peak: s.peak
       };
@@ -580,33 +619,51 @@
       text(id + '-off', '★'.repeat(3 - stars));
       text(id + '-value', stars === 3 ? '✓ Completado · ' + current :
         current + ' / ' + fmt(target) + (key === 'hours' ? ' h' : ''));
-      setProgress(id, percent(value, target));
+      setProgress(id, stars === 3 ? 100 : percent(value, target));
     }
     function checkAwards(now) {
-      const values = awardValues();
-      let total = 0;
+      const beforeLevel = s.level;
+      let earned = 0;
+      let changed;
       const notices = [];
-      for (const [key, name, goals] of ACHIEVEMENTS) {
-        const value = values[key];
-        const stars = Number(value >= goals[0]) + Number(value >= goals[1]) + Number(value >= goals[2]);
-        total += stars;
-        const old = previousStars[key] ?? stars;
-        if (stars > old) notices.push(name + '  ' + '★'.repeat(stars));
-        previousStars[key] = stars;
-        if (awardView) showAward(key, value, goals, stars);
-      }
+      // Una estrella puede activar niveles y estos pueden desbloquear más estrellas.
+      do {
+        changed = grantLevels(now);
+        const values = awardValues();
+        for (const [key, name, goals] of ACHIEVEMENTS) {
+          const prior = s.paid[key] || 0;
+          let count = goals.filter(n => values[key] >= n).length;
+          if (migrating && key === 'clicks') {
+            count = Math.max(count, [1,1000,5000].filter(n => s.clicks >= n).length);
+          }
+          if (count <= prior) continue;
+          const bonus = STAR_EXP.slice(prior, count).reduce((a,b) => a+b, 0);
+          s.paid[key] = count;
+          s.xp = addCapped(s.xp, bonus);
+          earned += bonus;
+          notices.push(name + ' ' + '★'.repeat(count) + '  +' + fmt(bonus) + ' EXP');
+          changed = true;
+        }
+        if (changed) dirty = true;
+      } while (changed);
       if (awardView) {
+        const values = awardValues();
+        let total = 0;
+        for (const [key, name, goals] of ACHIEVEMENTS) {
+          const stars = s.paid[key] || 0;
+          total += stars;
+          showAward(key, values[key], goals, stars);
+        }
         const maxStars = ACHIEVEMENTS.length * 3;
         text('total-count', total + ' / ' + maxStars + ' ⭐');
         setProgress('total', percent(total, maxStars));
       }
-      if (notices.length) {
-        const existing = toastUntil > now ? $('toast').textContent + '\n' : '¡Logro desbloqueado!\n';
-        text('toast', existing + notices.join('\n'));
+      if (earned) {
+        text('toast', notices.length > 3 ? '🏆 Estrellas conseguidas · +' + fmt(earned) + ' EXP' : notices.join('\n'));
         hidden('toast', false);
         toastUntil = now + 3500;
-        save(true, now);
       }
+      if (earned || s.level !== beforeLevel) save(true, now);
     }
     function setTab(tab) {
       awardView = tab === 'awards';
@@ -621,6 +678,7 @@
 
     // 08. Eventos y único ciclo de juego (sin producción offline nueva)
     $('coin').addEventListener('click', () => {
+      s.xp = addCapped(s.xp, 1);
       s.clicks = addCapped(s.clicks, 1);
       dirty = true;
       earn(s.power);
@@ -635,7 +693,7 @@
       if (!confirm('¿Borrar monedas, niveles, mejoras, logros y tiempo jugado?')) return;
       s = fresh();
       lastTime = Date.now();
-      previousStars = {};
+      migrating = false;
       hidden('toast', true);
       toastUntil = 0;
       dirty = true;
@@ -663,17 +721,17 @@
         hidden('toast', true);
         toastUntil = 0;
       }
-      const hadBoost = s.boosts.length > 0;
+
       // Los décimos pendientes se guardan y solo producen al completar un clic.
       const total = s.tenths + s.robot;
       const clicks = Math.floor(total / 10);
       s.tenths = total % 10;
+      s.xp = addCapped(s.xp, clicks);
       if (s.rate > 0 || clicks > 0) {
         earn(s.rate + clicks * s.power, now);
       } else {
         clearExpired(now);
-        if (hadBoost || s.boosts.length) render(now);
-        else checkAwards(now);
+        render(now);
         save(false, now);
       }
     }
@@ -682,9 +740,10 @@
     load();
     const started = Date.now();
     clearExpired(started);
-    if (grantLevels(started)) dirty = true;
+    s.peak = Math.max(s.peak, s.coins);
     lastTime = started;
     render(started);
+    migrating = false;
     save(true, started);
     setInterval(tick, 1000);
     if ('serviceWorker' in navigator) {

@@ -1,6 +1,6 @@
 // Caché aislada por ruta de instalación; no modifica la versión visible.
 const CACHE_PREFIX = 'moneditas:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '023alpha-autoclick';
+const CACHE = CACHE_PREFIX + '03alpha-exp';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 const INDEX = new URL('./index.html', self.registration.scope).href;
 const ASSET_URLS = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
