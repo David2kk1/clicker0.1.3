@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Moneditas Clicker 0.2.2Alpha</title>
+  <title>Moneditas Clicker 0.2.3Alpha</title>
   <style>
     :root { --gold: #fcd34d; --muted: #cbd5e1; --upgrade-bg: #303c5c; --panel-bg: #ffffff0b; }
     body { margin: 0; min-height: 100vh; background: linear-gradient(145deg,#111827,#20274a); color: white; font-family: system-ui,sans-serif; }
@@ -87,7 +87,7 @@
   <main>
     <div class="top">
       <h2>🪙 Moneditas Clicker</h2>
-      <span class="version">0.2.2Alpha</span>
+      <span class="version">0.2.3Alpha</span>
     </div>
     <nav class="tabs" aria-label="Secciones">
       <button class="tab" id="play-toggle" type="button" aria-pressed="true" aria-controls="play">🎮 Juego</button>
@@ -98,7 +98,7 @@
       <section class="panel">
         <div id="balance">0</div>
         <small>Monedas disponibles</small>
-        <p><span id="power">1</span> por clic · <span id="rate">0</span> por segundo</p>
+        <p><span id="power">1</span> por clic · <span id="rate">0</span> por segundo de media</p>
       </section>
       <section class="panel level-panel" aria-label="Nivel del jugador">
         <div class="level-head"><strong class="level-title">⭐ Nivel <span id="level">1</span></strong><span class="xp-readout" id="xp-label">0 / 500 XP</span></div>
@@ -118,9 +118,15 @@
         </div>
         <button class="buy" id="auto" type="button"><span id="auto-name"></span><span class="lv" id="auto-lv"></span><span class="cost" id="auto-price"></span></button>
         <div class="progress-wrap" aria-live="polite">
-          <div class="progress-label"><span>Progreso para mejorar el autoclicker</span><strong id="auto-percent">0%</strong></div>
-          <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar el autoclicker" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="auto-progress"><div class="progress-fill" id="auto-fill"></div></div>
+          <div class="progress-label"><span>Progreso para mejorar el generador</span><strong id="auto-percent">0%</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar el generador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="auto-progress"><div class="progress-fill" id="auto-fill"></div></div>
         </div>
+        <button class="buy" id="robot" type="button"><span id="robot-name"></span><span class="lv" id="robot-lv"></span><span class="cost" id="robot-price"></span></button>
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-label"><span>Progreso para mejorar AutoClick</span><strong id="robot-percent">0%</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar AutoClick" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="robot-progress"><div class="progress-fill" id="robot-fill"></div></div>
+        </div>
+        <small id="robot-info"></small>
       </section>
     </div>
     <aside id="toast" role="status" hidden></aside>
@@ -148,10 +154,16 @@
         <small>Metas · 500 · 50.000 · 2.500.000</small>
       </article>
       <article class="panel award" id="a-auto">
-        <div class="level-head"><strong id="a-auto-title">🤖 Autoclicker</strong><span class="stars" role="img" id="a-auto-stars"><span id="a-auto-on"></span><i id="a-auto-off"></i></span></div>
+        <div class="level-head"><strong id="a-auto-title">🤖 Generador de monedas</strong><span class="stars" role="img" id="a-auto-stars"><span id="a-auto-on"></span><i id="a-auto-off"></i></span></div>
         <div class="progress-label"><span id="a-auto-value"></span><strong id="a-auto-percent"></strong></div>
         <div class="progress-track" id="a-auto-progress" role="progressbar" aria-labelledby="a-auto-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-auto-fill"></div></div>
         <small>Metas · 1 · 15 · 40</small>
+      </article>
+      <article class="panel award" id="a-robot">
+        <div class="level-head"><strong id="a-robot-title">🖱️ Manos libres</strong><span class="stars" role="img" id="a-robot-stars"><span id="a-robot-on"></span><i id="a-robot-off"></i></span></div>
+        <div class="progress-label"><span id="a-robot-value"></span><strong id="a-robot-percent"></strong></div>
+        <div class="progress-track" id="a-robot-progress" role="progressbar" aria-labelledby="a-robot-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-robot-fill"></div></div>
+        <small>Metas · LV. 1 · 25 · 100</small>
       </article>
       <article class="panel award" id="a-power">
         <div class="level-head"><strong id="a-power-title">💪 Potencia de clic</strong><span class="stars" role="img" id="a-power-stars"><span id="a-power-on"></span><i id="a-power-off"></i></span></div>
@@ -192,6 +204,15 @@
     </section>
     <section class="panel" id="updates-panel" hidden>
       <h2>📋 Historial de actualizaciones</h2>
+      <article class="entry">
+        <span class="tag">NEW</span>
+        <h3>🖱️ 0.2.3Alpha · AutoClick</h3>
+        <p>¡Dale un descanso a tu dedo! AutoClick pulsa la moneda por ti con la misma potencia que tu clic.</p>
+        <ul><li>Cada nivel suma 0,1 clics por segundo. Empieza con un clic cada 10 segundos y alcanza 10 por segundo en el nivel 100.</li>
+        <li>Tu antiguo autoclicker ahora se llama Generador de monedas. Conservas su nivel y producción.</li>
+        <li>Desbloquea las estrellas de <b>Manos libres</b> en los niveles 1, 25 y 100. ¡Ya hay 33 estrellas!</li>
+        <li>Los clics automáticos dan monedas y XP, y aprovechan tus multiplicadores. El logro de clics manuales sigue dependiendo de ti.</li></ul>
+      </article>
       <article class="entry">
         <span class="tag balance">BALANCE</span>
         <h3>0.2.2Alpha · XP Balancing</h3>
@@ -275,9 +296,11 @@
       Math.min(MAX, Math.ceil(prices[prices.length - 1] * growth ** (index - prices.length + 1)));
     const clickCostFor = power => priceFor(CLICK_PRICES, power - 1, 1.25);
     const autoCostFor = rate => priceFor(AUTO_PRICES, rate, 1.23);
+    const robotCostFor = level => Math.ceil(10000 * 1.05 ** level);
     const UPGRADES = {
+      robot: { field: 'robot', cost: 'robotCost', price: robotCostFor, button: 'robot', label: '🖱️ AutoClick (+0,1 clics/s)', limit: 100 },
       click: { field: 'power', cost: 'clickCost', price: clickCostFor, button: 'upgrade', label: '👆 Mejorar clic (+1)' },
-      auto: { field: 'rate', cost: 'autoCost', price: autoCostFor, button: 'auto', label: '🤖 Autoclicker (+1/s)' }
+      auto: { field: 'rate', cost: 'autoCost', price: autoCostFor, button: 'auto', label: '🤖 Generador de monedas (+1/s)' }
     };
     const goal = level => GOALS[level - 1] ?? GOALS.at(-1);
     const reward = level => REWARDS[level - 1] ?? [2, 120];
@@ -288,7 +311,8 @@
     const ACHIEVEMENTS = [["clicks", "👆 Clics realizados", [1, 1000, 5000]],
       ["generated", "🪙 Monedas generadas", [1000, 100000, 5000000]],
       ["spent", "💸 Monedas gastadas", [500, 50000, 2500000]],
-      ["auto", "🤖 Autoclicker", [1, 15, 40]],
+      ["robot", "🖱️ Manos libres", [1, 25, 100]],
+      ["auto", "🤖 Generador de monedas", [1, 15, 40]],
       ["power", "💪 Potencia de clic", [5, 20, 40]],
       ["level", "⭐ Nivel de jugador", [2, 10, 15]],
       ["bought", "🛒 Mejoras compradas", [1, 25, 75]],
@@ -297,7 +321,7 @@
       ["peak", "💰 Monedas en posesión", [1000, 50000, 1000000]]];
     // 02. Estado y validación de partidas
     const fresh = () => ({
-      coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50,
+      coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50, robot: 0, robotCost: 10000, tenths: 0,
       xp: 0, level: 1, coinCarry: 0, boosts: [], clicks: 0, spent: 0, peak: 0, playedMs: 0
     });
     function hasNextLevel(level) {
@@ -310,6 +334,7 @@
     }
     function normalize(raw) {
       if (!raw || !integer(raw.coins) || !integer(raw.power) || raw.power < 1 || !integer(raw.rate)) return null;
+      const robot = integer(raw.robot) ? Math.min(100, raw.robot) : 0;
       const xp = integer(raw.xp) ? raw.xp : 0;
       const boosts = [];
       if (Array.isArray(raw.boosts)) {
@@ -322,6 +347,7 @@
         }
       }
       return {
+        robot, robotCost: robotCostFor(robot), tenths: integer(raw.tenths) && raw.tenths < 10 ? raw.tenths : 0,
         coins: raw.coins, power: raw.power, rate: raw.rate,
         clickCost: clickCostFor(raw.power), autoCost: autoCostFor(raw.rate),
         clicks: integer(raw.clicks) ? raw.clicks : 0,
@@ -341,6 +367,7 @@
     const $ = id => elements[id];
     const intFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
     const decimalFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+    const passiveFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
     const fmt = n => intFormat.format(Math.floor(n));
     const decimal = n => decimalFormat.format(n);
     const multiplierLabel = n => 'x' + String(n).replace('.', ',');
@@ -451,7 +478,7 @@
 
     // 06. Tienda: una única función de compra para todas las mejoras
     function canBuy(upgrade) {
-      return s[upgrade.field] < MAX && s.coins >= s[upgrade.cost];
+      return s[upgrade.field] < (upgrade.limit ?? MAX) && s.coins >= s[upgrade.cost];
     }
     function buy(type) {
       const upgrade = UPGRADES[type];
@@ -503,18 +530,22 @@
       const available = canBuy(upgrade);
       text(upgrade.button + '-name', upgrade.label);
       text(upgrade.button + '-lv', 'LV. ' + fmt(s[upgrade.field]));
-      text(upgrade.button + '-price', fmt(s[upgrade.cost]) + ' 🪙');
+      const capped = s[upgrade.field] === upgrade.limit;
+      text(upgrade.button + '-price', capped ? 'Nivel máximo' : fmt(s[upgrade.cost]) + ' 🪙');
       if ($(upgrade.button).disabled === available) $(upgrade.button).disabled = !available;
-      setProgress(type, percent(s.coins, s[upgrade.cost]), available);
+      setProgress(type, capped ? 100 : percent(s.coins, s[upgrade.cost]), capped || available);
     }
     function render(now) {
       const mult = multiplier();
       text('balance', fmt(s.coins));
       text('power', decimal(Math.min(MAX, s.power * mult)));
-      text('rate', decimal(Math.min(MAX, s.rate * mult)));
+      const robotRate = s.robot * s.power / 10;
+      text('rate', passiveFormat.format(Math.min(MAX, (s.rate + robotRate) * mult)));
+      text('robot-info', decimal(s.robot / 10) + ' clics/s · +' + passiveFormat.format(robotRate * mult) + ' monedas/s de media');
       renderLevel(now, mult);
       renderUpgrade('click');
       renderUpgrade('auto');
+      renderUpgrade('robot');
       checkAwards(now);
     }
     // Los contadores son acumulativos. El saldo se evalúa por su récord histórico.
@@ -532,7 +563,7 @@
     function awardValues() {
       return {
         clicks: s.clicks, generated: s.xp, spent: s.spent, auto: s.rate,
-        power: s.power, level: s.level, bought: addCapped(s.power - 1, s.rate),
+        power: s.power, level: s.level, robot: s.robot, bought: addCapped(addCapped(s.power - 1, s.rate), s.robot),
         rewards: Math.max(0, s.level - 1 - Math.max(0, s.boosts.length - 1)),
         hours: s.playedMs / HOUR, peak: s.peak
       };
@@ -633,8 +664,12 @@
         toastUntil = 0;
       }
       const hadBoost = s.boosts.length > 0;
-      if (s.rate > 0) {
-        earn(s.rate, now);
+      // Los décimos pendientes se guardan y solo producen al completar un clic.
+      const total = s.tenths + s.robot;
+      const clicks = Math.floor(total / 10);
+      s.tenths = total % 10;
+      if (s.rate > 0 || clicks > 0) {
+        earn(s.rate + clicks * s.power, now);
       } else {
         clearExpired(now);
         if (hadBoost || s.boosts.length) render(now);
