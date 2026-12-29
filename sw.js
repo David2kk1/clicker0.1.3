@@ -1,19 +1,44 @@
-const CACHE = 'moneditas-02alpha';
+// Caché aislada por ruta de instalación; no modifica la versión visible.
+const CACHE_PREFIX = 'moneditas:' + self.registration.scope + ':';
+const CACHE = CACHE_PREFIX + '02alpha-internal-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const INDEX = new URL('./index.html', self.registration.scope).href;
+const ASSET_URLS = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
+
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
+
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('moneditas-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).then(response => {
-      if (response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('./index.html', copy)); }
-      return response;
-    }).catch(() => caches.match('./index.html')));
-  } else {
-    event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  if (!request.url.startsWith(self.registration.scope)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok && ASSET_URLS.has(request.url)) {
+          try { await cache.put(INDEX, response.clone()); } catch { /* La red sigue disponible. */ }
+        }
+        return response;
+      } catch {
+        return (await cache.match(INDEX)) || Response.error();
+      }
+    })());
+  } else if (ASSET_URLS.has(request.url)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      return (await cache.match(request)) || fetch(request);
+    })());
   }
 });
