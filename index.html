@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Moneditas Clicker 0.2Alpha</title>
+  <title>Moneditas Clicker 0.2.1Alpha</title>
   <style>
     :root { --gold: #fcd34d; --muted: #cbd5e1; --upgrade-bg: #303c5c; --panel-bg: #ffffff0b; }
     body { margin: 0; min-height: 100vh; background: linear-gradient(145deg,#111827,#20274a); color: white; font-family: system-ui,sans-serif; }
@@ -55,16 +55,32 @@
     #gain { margin: 4px 0 14px; }
     #msg { min-height:1.4em; color:#bbf7d0; }
     @media(prefers-reduced-motion:reduce) { .progress-fill { transition:none; } }
+    .tabs { gap: 5px; flex-wrap: wrap }
+    .tabs .tab, .tabs #updates-toggle { padding: 10px clamp(6px,2.4vw,14px); font-size: 13px }
+    .buy { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between }
+    .buy:disabled { opacity:1 }
+    .lv { background:#173857; border:1px solid #5188b4; color:#b9e6ff; padding:4px 8px; border-radius:8px; white-space:nowrap; font-size:13px }
+    .cost { width:100%; color:var(--gold); font-variant-numeric:tabular-nums }
+    .buy:disabled .cost { color:var(--muted) }
+    .award { text-align:left; margin:10px 0; background:#252e49 }
+    .award[data-stars="3"] { border-color:#daa836; background:#393226 }
+    .award .level-head { font-size:15px; margin-bottom:10px }
+    .stars { color:var(--gold); font-size:21px; letter-spacing:2px }
+    .stars i { color:#697894; font-style:normal }
+    .award[data-stars="3"] .progress-fill {background:var(--gold)}
+    .award small { display:block; margin-top:8px; font-size:12px }
+    #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); width:min(85%,390px); box-sizing:border-box; padding:14px; background:#18382f; border:1px solid #4ade80; box-shadow:0 6px 24px #0005; color:#fff; border-radius:14px; pointer-events:none; z-index:5; white-space:pre-line }
   </style>
 </head>
 <body>
   <main>
     <div class="top">
       <h2>🪙 Moneditas Clicker</h2>
-      <span class="version">0.2Alpha</span>
+      <span class="version">0.2.1Alpha</span>
     </div>
     <nav class="tabs" aria-label="Secciones">
       <button class="tab" id="play-toggle" type="button" aria-pressed="true" aria-controls="play">🎮 Juego</button>
+      <button class="tab" id="awards-toggle" type="button" aria-pressed="false" aria-controls="awards">🏆 Logros</button>
       <button id="updates-toggle" type="button" aria-expanded="false" aria-controls="updates-panel">📋 Updates</button>
     </nav>
     <div id="play">
@@ -84,19 +100,90 @@
       <p id="gain"><small id="gain-label">+1 moneda por clic</small></p>
       <section class="panel">
         <h3>🛒 Tienda de mejoras</h3>
-        <button class="buy" id="upgrade" type="button"></button>
+        <button class="buy" id="upgrade" type="button"><span id="upgrade-name"></span><span class="lv" id="upgrade-lv"></span><span class="cost" id="upgrade-price"></span></button>
         <div class="progress-wrap" aria-live="polite">
           <div class="progress-label"><span>Progreso para mejorar el clic</span><strong id="click-percent">0%</strong></div>
           <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar el clic" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="click-progress"><div class="progress-fill" id="click-fill"></div></div>
         </div>
-        <button class="buy" id="auto" type="button"></button>
+        <button class="buy" id="auto" type="button"><span id="auto-name"></span><span class="lv" id="auto-lv"></span><span class="cost" id="auto-price"></span></button>
         <div class="progress-wrap" aria-live="polite">
           <div class="progress-label"><span>Progreso para mejorar el autoclicker</span><strong id="auto-percent">0%</strong></div>
           <div class="progress-track" role="progressbar" aria-label="Progreso para mejorar el autoclicker" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="auto-progress"><div class="progress-fill" id="auto-fill"></div></div>
         </div>
       </section>
     </div>
+    <aside id="toast" role="status" hidden></aside>
+    <section id="awards" hidden aria-label="Logros">
+      <div class="panel award">
+        <div class="level-head"><strong id="total-title">🏆 Progreso total</strong><strong class="cost" style="width:auto" id="total-count"></strong></div>
+        <div class="progress-track" id="total-progress" role="progressbar" aria-labelledby="total-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="total-fill"></div></div><small id="total-percent"></small>
+      </div>
+      <article class="panel award" id="a-clicks">
+        <div class="level-head"><strong id="a-clicks-title">👆 Clics realizados</strong><span class="stars" role="img" id="a-clicks-stars"><span id="a-clicks-on"></span><i id="a-clicks-off"></i></span></div>
+        <div class="progress-label"><span id="a-clicks-value"></span><strong id="a-clicks-percent"></strong></div>
+        <div class="progress-track" id="a-clicks-progress" role="progressbar" aria-labelledby="a-clicks-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-clicks-fill"></div></div>
+        <small>Metas · 1 · 1.000 · 5.000</small>
+      </article>
+      <article class="panel award" id="a-generated">
+        <div class="level-head"><strong id="a-generated-title">🪙 Monedas generadas</strong><span class="stars" role="img" id="a-generated-stars"><span id="a-generated-on"></span><i id="a-generated-off"></i></span></div>
+        <div class="progress-label"><span id="a-generated-value"></span><strong id="a-generated-percent"></strong></div>
+        <div class="progress-track" id="a-generated-progress" role="progressbar" aria-labelledby="a-generated-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-generated-fill"></div></div>
+        <small>Metas · 1.000 · 100.000 · 5.000.000</small>
+      </article>
+      <article class="panel award" id="a-spent">
+        <div class="level-head"><strong id="a-spent-title">💸 Monedas gastadas</strong><span class="stars" role="img" id="a-spent-stars"><span id="a-spent-on"></span><i id="a-spent-off"></i></span></div>
+        <div class="progress-label"><span id="a-spent-value"></span><strong id="a-spent-percent"></strong></div>
+        <div class="progress-track" id="a-spent-progress" role="progressbar" aria-labelledby="a-spent-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-spent-fill"></div></div>
+        <small>Metas · 500 · 50.000 · 2.500.000</small>
+      </article>
+      <article class="panel award" id="a-auto">
+        <div class="level-head"><strong id="a-auto-title">🤖 Autoclicker</strong><span class="stars" role="img" id="a-auto-stars"><span id="a-auto-on"></span><i id="a-auto-off"></i></span></div>
+        <div class="progress-label"><span id="a-auto-value"></span><strong id="a-auto-percent"></strong></div>
+        <div class="progress-track" id="a-auto-progress" role="progressbar" aria-labelledby="a-auto-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-auto-fill"></div></div>
+        <small>Metas · 1 · 15 · 40</small>
+      </article>
+      <article class="panel award" id="a-power">
+        <div class="level-head"><strong id="a-power-title">💪 Potencia de clic</strong><span class="stars" role="img" id="a-power-stars"><span id="a-power-on"></span><i id="a-power-off"></i></span></div>
+        <div class="progress-label"><span id="a-power-value"></span><strong id="a-power-percent"></strong></div>
+        <div class="progress-track" id="a-power-progress" role="progressbar" aria-labelledby="a-power-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-power-fill"></div></div>
+        <small>Metas · 5 · 20 · 40</small>
+      </article>
+      <article class="panel award" id="a-level">
+        <div class="level-head"><strong id="a-level-title">⭐ Nivel de jugador</strong><span class="stars" role="img" id="a-level-stars"><span id="a-level-on"></span><i id="a-level-off"></i></span></div>
+        <div class="progress-label"><span id="a-level-value"></span><strong id="a-level-percent"></strong></div>
+        <div class="progress-track" id="a-level-progress" role="progressbar" aria-labelledby="a-level-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-level-fill"></div></div>
+        <small>Metas · 2 · 10 · 15</small>
+      </article>
+      <article class="panel award" id="a-bought">
+        <div class="level-head"><strong id="a-bought-title">🛒 Mejoras compradas</strong><span class="stars" role="img" id="a-bought-stars"><span id="a-bought-on"></span><i id="a-bought-off"></i></span></div>
+        <div class="progress-label"><span id="a-bought-value"></span><strong id="a-bought-percent"></strong></div>
+        <div class="progress-track" id="a-bought-progress" role="progressbar" aria-labelledby="a-bought-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-bought-fill"></div></div>
+        <small>Metas · 1 · 25 · 75</small>
+      </article>
+      <article class="panel award" id="a-rewards">
+        <div class="level-head"><strong id="a-rewards-title">⚡ Recompensas activadas</strong><span class="stars" role="img" id="a-rewards-stars"><span id="a-rewards-on"></span><i id="a-rewards-off"></i></span></div>
+        <div class="progress-label"><span id="a-rewards-value"></span><strong id="a-rewards-percent"></strong></div>
+        <div class="progress-track" id="a-rewards-progress" role="progressbar" aria-labelledby="a-rewards-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-rewards-fill"></div></div>
+        <small>Metas · 1 · 5 · 14</small>
+      </article>
+      <article class="panel award" id="a-hours">
+        <div class="level-head"><strong id="a-hours-title">⏱️ Tiempo jugado</strong><span class="stars" role="img" id="a-hours-stars"><span id="a-hours-on"></span><i id="a-hours-off"></i></span></div>
+        <div class="progress-label"><span id="a-hours-value"></span><strong id="a-hours-percent"></strong></div>
+        <div class="progress-track" id="a-hours-progress" role="progressbar" aria-labelledby="a-hours-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-hours-fill"></div></div>
+        <small>Metas · 10 h · 100 h · 1.000 h</small>
+      </article>
+      <article class="panel award" id="a-peak">
+        <div class="level-head"><strong id="a-peak-title">💰 Monedas en posesión</strong><span class="stars" role="img" id="a-peak-stars"><span id="a-peak-on"></span><i id="a-peak-off"></i></span></div>
+        <div class="progress-label"><span id="a-peak-value"></span><strong id="a-peak-percent"></strong></div>
+        <div class="progress-track" id="a-peak-progress" role="progressbar" aria-labelledby="a-peak-title" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="a-peak-fill"></div></div>
+        <small>Metas · 1.000 · 50.000 · 1.000.000</small>
+      </article>
+    </section>
     <section class="panel" id="updates-panel" hidden>
+      <h3>🏆 0.2.1Alpha · Achievements</h3>
+      <ul><li>10 logros con tres estrellas cada uno, progreso individual y avisos al desbloquear estrellas.</li>
+      <li>La tienda muestra el nivel permanente del clic y del autoclicker, incluso con un multiplicador activo.</li>
+      <li>Los clics, el gasto y el tiempo se registran desde esta versión. El récord de saldo parte de las monedas disponibles.</li></ul>
       <article class="major-update">
         <div class="major-label">★ MAJOR UPDATE ★</div>
         <div class="major-version">0.2Alpha</div>
@@ -166,10 +253,20 @@
     const addCapped = (a, b) => a + Math.min(MAX - a, b);
     const percent = (amount, target) => target <= 0 ? 100 : Math.max(0, Math.min(100, Math.floor(amount / target * 100)));
 
+    const ACHIEVEMENTS = [["clicks", "👆 Clics realizados", [1, 1000, 5000]],
+      ["generated", "🪙 Monedas generadas", [1000, 100000, 5000000]],
+      ["spent", "💸 Monedas gastadas", [500, 50000, 2500000]],
+      ["auto", "🤖 Autoclicker", [1, 15, 40]],
+      ["power", "💪 Potencia de clic", [5, 20, 40]],
+      ["level", "⭐ Nivel de jugador", [2, 10, 15]],
+      ["bought", "🛒 Mejoras compradas", [1, 25, 75]],
+      ["rewards", "⚡ Recompensas activadas", [1, 5, 14]],
+      ["hours", "⏱️ Tiempo jugado", [10, 100, 1000]],
+      ["peak", "💰 Monedas en posesión", [1000, 50000, 1000000]]];
     // 02. Estado y validación de partidas
     const fresh = () => ({
       coins: 0, power: 1, rate: 0, clickCost: 10, autoCost: 50,
-      xp: 0, level: 1, coinCarry: 0, boosts: []
+      xp: 0, level: 1, coinCarry: 0, boosts: [], clicks: 0, spent: 0, peak: 0, playedMs: 0
     });
     function hasNextLevel(level) {
       return level === 1 || goal(level) > goal(level - 1);
@@ -195,6 +292,10 @@
       return {
         coins: raw.coins, power: raw.power, rate: raw.rate,
         clickCost: clickCostFor(raw.power), autoCost: autoCostFor(raw.rate),
+        clicks: integer(raw.clicks) ? raw.clicks : 0,
+        spent: integer(raw.spent) ? raw.spent : 0,
+        peak: Math.max(raw.coins, integer(raw.peak) ? raw.peak : 0),
+        playedMs: integer(raw.playedMs) ? raw.playedMs : 0,
         xp, level: levelForXP(xp), coinCarry: raw.coinCarry === 0.5 ? 0.5 : 0, boosts
       };
     }
@@ -308,6 +409,7 @@
       if (gained > 0 || carry !== s.coinCarry) dirty = true;
       s.coinCarry = carry;
       s.coins += gained;
+      s.peak = Math.max(s.peak, s.coins);
       s.xp = addCapped(s.xp, gained);
       const leveledUp = grantLevels(now);
       if (leveledUp) dirty = true;
@@ -322,6 +424,7 @@
     function buy(type) {
       const upgrade = UPGRADES[type];
       if (!canBuy(upgrade)) return;
+      s.spent = addCapped(s.spent, s[upgrade.cost]);
       s.coins -= s[upgrade.cost];
       s[upgrade.field]++;
       s[upgrade.cost] = upgrade.price(s[upgrade.field]);
@@ -366,7 +469,9 @@
     function renderUpgrade(type) {
       const upgrade = UPGRADES[type];
       const available = canBuy(upgrade);
-      text(upgrade.button, upgrade.label + ' · ' + fmt(s[upgrade.cost]) + ' 🪙');
+      text(upgrade.button + '-name', upgrade.label);
+      text(upgrade.button + '-lv', 'LV. ' + fmt(s[upgrade.field]));
+      text(upgrade.button + '-price', fmt(s[upgrade.cost]) + ' 🪙');
       if ($(upgrade.button).disabled === available) $(upgrade.button).disabled = !available;
       setProgress(type, percent(s.coins, s[upgrade.cost]), available);
     }
@@ -378,24 +483,98 @@
       renderLevel(now, mult);
       renderUpgrade('click');
       renderUpgrade('auto');
+      checkAwards(now);
     }
-    function setTab(updates) {
-      hidden('updates-panel', !updates);
-      hidden('play', updates);
-      attr('updates-toggle', 'aria-expanded', String(updates));
-      attr('play-toggle', 'aria-pressed', String(!updates));
+    // Los contadores son acumulativos. El saldo se evalúa por su récord histórico.
+    const HOUR = 3600000;
+    let lastTime = null;
+    let previousStars = {};
+    let toastUntil = 0;
+    let awardView = false;
+    function trackTime(now) {
+      if (lastTime === null || now <= lastTime) return;
+      s.playedMs = addCapped(s.playedMs, now - lastTime);
+      lastTime = now;
+      dirty = true;
+    }
+    function awardValues() {
+      return {
+        clicks: s.clicks, generated: s.xp, spent: s.spent, auto: s.rate,
+        power: s.power, level: s.level, bought: addCapped(s.power - 1, s.rate),
+        rewards: Math.max(0, s.level - 1 - Math.max(0, s.boosts.length - 1)),
+        hours: s.playedMs / HOUR, peak: s.peak
+      };
+    }
+    function showAward(key, value, goals, stars) {
+      const id = 'a-' + key;
+      const target = goals[Math.min(stars, 2)];
+      const current = key === 'hours'
+        ? fmt(Math.floor(value)) + ' h ' + fmt(Math.floor(s.playedMs / 60000) % 60) + ' min'
+        : fmt(value);
+      attr(id, 'data-stars', String(stars));
+      attr(id + '-stars', 'aria-label', stars + ' de 3 estrellas');
+      text(id + '-on', '★'.repeat(stars));
+      text(id + '-off', '★'.repeat(3 - stars));
+      text(id + '-value', stars === 3 ? '✓ Completado · ' + current :
+        current + ' / ' + fmt(target) + (key === 'hours' ? ' h' : ''));
+      setProgress(id, percent(value, target));
+    }
+    function checkAwards(now) {
+      const values = awardValues();
+      let total = 0;
+      const notices = [];
+      for (const [key, name, goals] of ACHIEVEMENTS) {
+        const value = values[key];
+        const stars = Number(value >= goals[0]) + Number(value >= goals[1]) + Number(value >= goals[2]);
+        total += stars;
+        const old = previousStars[key] ?? stars;
+        if (stars > old) notices.push(name + '  ' + '★'.repeat(stars));
+        previousStars[key] = stars;
+        if (awardView) showAward(key, value, goals, stars);
+      }
+      if (awardView) {
+        const maxStars = ACHIEVEMENTS.length * 3;
+        text('total-count', total + ' / ' + maxStars + ' ⭐');
+        setProgress('total', percent(total, maxStars));
+      }
+      if (notices.length) {
+        const existing = toastUntil > now ? $('toast').textContent + '\n' : '¡Logro desbloqueado!\n';
+        text('toast', existing + notices.join('\n'));
+        hidden('toast', false);
+        toastUntil = now + 3500;
+        save(true, now);
+      }
+    }
+    function setTab(tab) {
+      awardView = tab === 'awards';
+      hidden('updates-panel', tab !== 'updates');
+      hidden('play', tab !== 'play');
+      hidden('awards', !awardView);
+      attr('updates-toggle', 'aria-expanded', String(tab === 'updates'));
+      attr('play-toggle', 'aria-pressed', String(tab === 'play'));
+      attr('awards-toggle', 'aria-pressed', String(awardView));
+      if (awardView) checkAwards(Date.now());
     }
 
     // 08. Eventos y único ciclo de juego (sin producción offline nueva)
-    $('coin').addEventListener('click', () => earn(s.power));
+    $('coin').addEventListener('click', () => {
+      s.clicks = addCapped(s.clicks, 1);
+      dirty = true;
+      earn(s.power);
+    });
     for (const type of Object.keys(UPGRADES)) {
       $(UPGRADES[type].button).addEventListener('click', () => buy(type));
     }
-    $('updates-toggle').addEventListener('click', () => setTab($('updates-panel').hidden));
-    $('play-toggle').addEventListener('click', () => setTab(false));
+    $('updates-toggle').addEventListener('click', () => setTab($('updates-panel').hidden ? 'updates' : 'play'));
+    $('play-toggle').addEventListener('click', () => setTab('play'));
+    $('awards-toggle').addEventListener('click', () => setTab('awards'));
     $('reset').addEventListener('click', () => {
-      if (!confirm('¿Borrar monedas, niveles y mejoras guardadas?')) return;
+      if (!confirm('¿Borrar monedas, niveles, mejoras, logros y tiempo jugado?')) return;
       s = fresh();
+      lastTime = Date.now();
+      previousStars = {};
+      hidden('toast', true);
+      toastUntil = 0;
       dirty = true;
       const now = Date.now();
       render(now);
@@ -403,21 +582,31 @@
       text('msg', 'Partida reiniciada.');
     });
     function flushOnLeave() {
-      clearExpired(Date.now());
+      const now = Date.now();
+      trackTime(now);
+      clearExpired(now);
+      checkAwards(now);
       save(true);
     }
-    window.addEventListener('pagehide', flushOnLeave);
+    window.addEventListener('pagehide', () => { flushOnLeave(); lastTime = null; });
+    window.addEventListener('pageshow', () => { if (lastTime === null) lastTime = Date.now(); });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) flushOnLeave();
     });
     function tick() {
       const now = Date.now();
+      trackTime(now);
+      if (toastUntil && now >= toastUntil) {
+        hidden('toast', true);
+        toastUntil = 0;
+      }
       const hadBoost = s.boosts.length > 0;
       if (s.rate > 0) {
         earn(s.rate, now);
       } else {
         clearExpired(now);
         if (hadBoost || s.boosts.length) render(now);
+        else checkAwards(now);
         save(false, now);
       }
     }
@@ -426,6 +615,7 @@
     load();
     const started = Date.now();
     clearExpired(started);
+    lastTime = started;
     render(started);
     save(true, started);
     setInterval(tick, 1000);
